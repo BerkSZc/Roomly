@@ -32,19 +32,9 @@ class ModuleCard extends StatelessWidget {
                     ),
                     const SizedBox(width: AppSpacing.lg),
                     Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            module.title,
-                            style: theme.textTheme.titleMedium,
-                          ),
-                          const SizedBox(height: AppSpacing.xs),
-                          Text(
-                            'Geliştirme aşamasında · ${module.ucCode} · ${module.owner}',
-                            style: theme.textTheme.bodySmall,
-                          ),
-                        ],
+                      child: Text(
+                        module.title,
+                        style: theme.textTheme.titleMedium,
                       ),
                     ),
                     const Icon(Icons.chevron_right),
