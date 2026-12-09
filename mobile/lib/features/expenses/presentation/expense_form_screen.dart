@@ -76,7 +76,8 @@ class ExpenseFormScreen extends ConsumerWidget {
                 final expense = matches.first;
                 if (!expenseContext.canModify(expense)) {
                   return const ErrorView(
-                    message: 'Bu gideri yalnızca ekleyen kişi ya da yönetici değiştirebilir.',
+                    message:
+                        'Bu gideri yalnızca ekleyen kişi ya da yönetici değiştirebilir.',
                   );
                 }
                 return ExpenseForm(
