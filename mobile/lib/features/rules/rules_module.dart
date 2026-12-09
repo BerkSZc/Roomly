@@ -1,13 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/modules/app_module.dart';
+import 'presentation/rules_screen.dart';
 
-/// UC9 · Kural önerme ve oylama · Sorumlu: Başak.
-///
-/// Placeholder'ı gerçek ekranla değiştirmek için yalnızca bu klasörde çalış:
-/// ekranını `presentation/` altına yaz ve `screenBuilder: (context) => const XScreen()` ver.
-/// İstersen `dashboardCardBuilder` ile Ana Sayfa kartını, `routes` ile alt rotalarını ekle.
-/// Ayrıntı: `lib/features/README.md`.
+Widget _rulesScreen(BuildContext context) => const RulesScreen();
+
+/// UC9 · Kural önerme ve oylama · Sorumlu: Başak (spec 0008).
 const rulesModule = AppModule(
   id: 'rules',
   title: 'Kurallar',
@@ -15,4 +13,5 @@ const rulesModule = AppModule(
   owner: 'Başak',
   icon: Icons.gavel_outlined,
   placement: ModulePlacement.more,
+  screenBuilder: _rulesScreen,
 );
