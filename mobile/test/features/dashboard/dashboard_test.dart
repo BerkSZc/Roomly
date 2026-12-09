@@ -44,7 +44,7 @@ void main() {
     expect(find.text('Yönetici'), findsOneWidget);
   });
 
-  testWidgets('alt bar 5 sekme gösterir ve sekme placeholder ını açar DASH-2', (
+  testWidgets('alt bar 5 sekme gösterir ve sekme ekranını açar DASH-2', (
     tester,
   ) async {
     await _openDemo(tester);
@@ -65,7 +65,7 @@ void main() {
 
     await tester.tap(_navBar('Görevler'));
     await _settle(tester);
-    expect(find.text('UC7 · Sorumlu: Öykü'), findsOneWidget);
+    expect(find.text('Haftalık Görevler'), findsOneWidget);
   });
 
   testWidgets('sekmeler kendi gezinme durumunu korur DASH-2', (tester) async {

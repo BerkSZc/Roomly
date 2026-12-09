@@ -26,6 +26,9 @@ Future<void> _openRules(
   WidgetTester tester, {
   List overrides = const [],
 }) async {
+  // Aynı testte uygulama ikinci kez kurulduğunda eski ağaç önce sökülür;
+  // yoksa yeni router'ın navigation shell GlobalKey'i eskisiyle çakışır.
+  await tester.pumpWidget(const SizedBox.shrink());
   await tester.pumpWidget(
     mockApp(storage: _demoSession(), overrides: overrides),
   );
@@ -163,9 +166,14 @@ void main() {
     expect(find.text('Sonuçlananlar (2)'), findsOneWidget);
     expect(find.text("22:00'den sonra sessizlik"), findsOneWidget);
     expect(find.text('Kabul için 3 evet gerekli (4 üye)'), findsOneWidget);
+    expect(find.text('Onayla'), findsOneWidget);
+
+    // Sonuçlanan kartlar ListView'da ekranın altında kalır; tembel liste
+    // onları ancak kaydırınca oluşturur. En yeni karar önce gelir, en altta
+    // kabul edilen kural durur.
+    await tester.scrollUntilVisible(find.text('Kabul edildi'), 200);
     expect(find.text('Kabul edildi'), findsOneWidget);
     expect(find.text('Reddedildi'), findsOneWidget);
-    expect(find.text('Onayla'), findsOneWidget);
   });
 
   testWidgets('onay çoğunluğu tamamlar, düğmeler kalkar RULE-04 RULE-09', (

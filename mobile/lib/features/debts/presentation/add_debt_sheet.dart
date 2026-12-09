@@ -7,13 +7,12 @@ import '../../../core/widgets/app_snack_bar.dart';
 import '../../../core/widgets/app_text_field.dart';
 import '../data/debt_models.dart';
 
-typedef AddDebtCallback =
-    Future<void> Function({
-      required String debtorUserId,
-      required String creditorUserId,
-      required double amount,
-      required String description,
-    });
+typedef AddDebtCallback = Future<void> Function({
+  required String debtorUserId,
+  required String creditorUserId,
+  required double amount,
+  required String description,
+});
 
 /// Yön, kişi, tutar ve açıklama soran alt sayfa (DEBT-10). Eklenince kapanır.
 Future<void> showAddDebtSheet(

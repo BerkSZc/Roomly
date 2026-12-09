@@ -13,7 +13,10 @@ public sealed class SpaceService(ISpaceRepository spaces, IJoinGroupRepository g
         var group = new Group { Id = Guid.NewGuid(), Name = name.Trim(), Type = type, Capacity = capacity, CreatedAt = now };
         var founder = new GroupMembership
         {
-            GroupId = group.Id, UserId = userId, Role = MembershipRole.Admin, JoinedAt = now,
+            GroupId = group.Id,
+            UserId = userId,
+            Role = MembershipRole.Admin,
+            JoinedAt = now,
         };
 
         if (!await spaces.CreateAsync(group, founder, ct))

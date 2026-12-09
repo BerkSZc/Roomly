@@ -1,7 +1,6 @@
 import '../../../core/auth/session.dart';
 import '../../../core/errors/api_exception.dart';
 import '../../auth/data/auth_repository.dart';
-import 'shopping_models.dart';
 import 'shopping_repository.dart';
 
 /// `USE_MOCK=true` iken bellekte çalışan liste. Demo alanında örnek ürünler

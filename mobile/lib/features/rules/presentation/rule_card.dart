@@ -121,9 +121,8 @@ class _StatusChip extends StatelessWidget {
         ),
         child: Text(
           status.label,
-          style: Theme.of(
-            context,
-          ).textTheme.labelMedium?.copyWith(color: foreground),
+          style: Theme.of(context).textTheme.labelMedium
+              ?.copyWith(color: foreground),
         ),
       ),
     );
