@@ -1,18 +1,35 @@
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/modules/app_module.dart';
+import 'presentation/bill_form_screen.dart';
+import 'presentation/bills_dashboard_card.dart';
+import 'presentation/bills_manage_screen.dart';
+import 'presentation/bills_screen.dart';
 
-/// UC6 · Kira, aidat ve fatura yönetimi · Sorumlu: Yusuf.
+/// UC6 · Kira, aidat ve fatura yönetimi · Sorumlu: Yusuf (spec 0009).
 ///
-/// Placeholder'ı gerçek ekranla değiştirmek için yalnızca bu klasörde çalış:
-/// ekranını `presentation/` altına yaz ve `screenBuilder: (context) => const XScreen()` ver.
-/// İstersen `dashboardCardBuilder` ile Ana Sayfa kartını, `routes` ile alt rotalarını ekle.
-/// Ayrıntı: `lib/features/README.md`.
-const billsModule = AppModule(
+/// Rotalar: `/more/bills` (bu ay), `/more/bills/manage` (yönetici), `/more/bills/new`,
+/// `/more/bills/:id/edit`.
+final billsModule = AppModule(
   id: 'bills',
   title: 'Faturalar',
   ucCode: 'UC6',
   owner: 'Yusuf',
   icon: Icons.request_quote_outlined,
   placement: ModulePlacement.more,
+  screenBuilder: (context) => const BillsScreen(),
+  dashboardCardBuilder: (context) => const BillsDashboardCard(),
+  routes: [
+    GoRoute(
+      path: 'manage',
+      builder: (context, state) => const BillsManageScreen(),
+    ),
+    GoRoute(path: 'new', builder: (context, state) => const BillFormScreen()),
+    GoRoute(
+      path: ':id/edit',
+      builder: (context, state) =>
+          BillFormScreen(billId: state.pathParameters['id']),
+    ),
+  ],
 );
