@@ -19,7 +19,8 @@ public sealed partial class SchemaTests(PostgresFixture fixture)
 
         tables.Should().BeEquivalentTo(
             "asp_net_users", "asp_net_user_claims", "asp_net_user_logins", "asp_net_user_tokens",
-            "refresh_tokens", "groups", "group_memberships", "invite_codes", "__ef_migrations_history");
+            "refresh_tokens", "groups", "group_memberships", "invite_codes", "shopping_items",
+            "__ef_migrations_history");
     }
 
     [Fact]
