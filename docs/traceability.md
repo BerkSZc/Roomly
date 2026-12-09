@@ -12,6 +12,24 @@ Her gereksinim kimliğini, onu tanımlayan spec'e ve onu doğrulayan testlere ba
 | TRG-02 | Yöneticilik en eski üyeye geçer; eşit zamanda kullanıcı kimliği sıralamayı belirler | `SpaceEndpointTests.Leave_TransfersByJoinTimeThenUserId_AndArchivesLast_TRG02` |
 | SEC-03 | Alan bilgisi ve ayrılma uç noktaları üye olmayana ve ayrılan üyeye 404 döner | `SpaceEndpointTests.Leave_TransfersByJoinTimeThenUserId_AndArchivesLast_TRG02` |
 
+## UC6 · Kira, aidat ve fatura yönetimi (spec 0009)
+
+Testler `backend/tests/Roomly.Api.IntegrationTests/Bills/`, `backend/tests/Roomly.Api.UnitTests/Features/Bills/` ve `mobile/test/features/bills/` altında.
+
+| ID | Gereksinim | Testler |
+|---|---|---|
+| BILL-01 | Yönetici tanım ekler; ad, tür, tutar ve gün doğrulanır | `BillsEndpointTests.AdminManagesBills_MembersOnlyRead_BILL01_BILL03`, `Create_WithInvalidInput_ReturnsValidationFailed_BILL01`, `BillRulesTests.SaveValidator_*_BILL01` |
+| BILL-02 | Ev kira ve faturalar, Yurt yalnızca aidat (FR-06 yapı tipi) | `BillsEndpointTests.TypeMustMatchSpaceType_EvRentAndUtilities_YurtAidat_BILL02`, `BillRulesTests.AllowedTypes_*_BILL02`, mobil `bills_test.dart` |
+| BILL-03 | Tanım yönetimi yalnızca yöneticide, üye okur | `BillsEndpointTests.AdminManagesBills_MembersOnlyRead_BILL01_BILL03`, mobil `bills_test.dart` |
+| BILL-04 | Bulunulan ayın dönemi bir kez ve o anki üyelerle açılır | `BillsEndpointTests.CurrentMonthPeriod_OpensOnce_EvenConcurrently_AndSplitsAmongMembers_BILL04_BILL05`, `BillAddedAfterDueDay_StartsNextMonth_AndPastMonthsAreNotBackfilled_BILL04`, `BillRulesTests.FirstPeriod_*_BILL04` |
+| BILL-05 | Eşit bölüşüm ve kuruş artığı; aidat kişi başı | `BillRulesTests.Shares_*_BILL05`, `BillsEndpointTests.YurtAidat_EveryoneOwesFullAmount_BILL05` |
+| BILL-06 | Değişken tutarı üye girer; ödeme sonrası kilitlenir | `BillsEndpointTests.VariableBill_AmountEnteredByMember_ThenLockedAfterPayment_BILL06` |
+| BILL-07 | Kişi bazlı ödeme: sahibi ya da yönetici işaretler, geri alır | `BillsEndpointTests.Payments_OwnerOrAdminMarks_IdempotentAndUndoable_BILL07`, `PaidAtAndMarkedBy_MustBeSetTogether_BILL07`, mobil `bills_test.dart` |
+| BILL-08 | Durum Türkiye saatiyle `Pending` / `Overdue` / `Paid` | `BillsEndpointTests.Status_BecomesOverdueAfterDueDateInTurkeyTime_BILL08`, `BillRulesTests.Today_*_BILL08`, `Status_*_BILL08` |
+| BILL-09 | Düzenleme ve silme yalnızca ödenmemiş bulunulan ayı etkiler, geçmiş kalır | `BillsEndpointTests.EditAndDelete_TouchOnlyUnpaidCurrentPeriod_AndKeepHistory_BILL09` |
+| BILL-10 | Üye olmayana 404, başka alanın kaydı bulunamaz, oturumsuz 401 (SEC-03) | `BillsEndpointTests.OutsidersAndOtherSpaces_AreHidden_AndAnonymousIsUnauthorized_BILL10` |
+| BILL-11 | Mobil faturalar ekranı, yönetim ekranı ve Ana Sayfa kartı | mobil `bills_test.dart` |
+
 ## Spec 0002 · Veri modeli
 
 Entegrasyon testleri `backend/tests/Roomly.Api.IntegrationTests/DataModel/`, unit testler `backend/tests/Roomly.Api.UnitTests/Features/Groups/` altında.
@@ -138,6 +156,22 @@ HTTP entegrasyon testleri (gerçek Postgres) `backend/tests/Roomly.Api.Integrati
 | RULE-07 | `FOR UPDATE` kilidiyle tek transaction; yarışan oylar tek sayılır, öneri bir kez sonuçlanır | 0008 AC-7 | `RulesEndpointTests.ConcurrentVotes_FromSameUser_CountOnce_RULE07`, `ConcurrentDecidingVotes_DecideOnce_AndLaterVoterGetsNotPending_RULE07` |
 | RULE-08 | Üye olmayana 404 `SPACE_NOT_FOUND`, başka alanın önerisi 404 `RULE_NOT_FOUND`, oturumsuz 401 | 0008 AC-8 | `RulesUnitTests.EveryOperation_WhenNotMember_ReturnsSpaceNotFoundWithoutTouchingRules_RULE08`, `RulesEndpointTests.OutsidersOtherGroupsRulesAndAnonymous_AreRefused_RULE08` |
 | RULE-09 | Mobil kurallar ekranı: bölümler, durum etiketleri, oy düğmeleri, öneri sayfası, boş ve hata durumu | 0008 AC-9 | `rules_test.dart` (`RULE-09`, 4 test) |
+## Spec 0009 · Borç görüntüleme ve hesaplaşma (UC5)
+
+Entegrasyon testleri `backend/tests/Roomly.Api.IntegrationTests/Debts/DebtEndpointTests.cs`, unit testler `backend/tests/Roomly.Api.UnitTests/Features/Debts/DebtUnitTests.cs`, mobil testler `mobile/test/features/debts/debts_test.dart`.
+
+| ID | Gereksinim | Spec | Testler |
+|---|---|---|---|
+| DEBT-01 | `GET /debts` üyeler, kişi başına bakiye ve sıralı borç listesini birlikte döner; durum ve yetkiler istek sahibine göre | [0009 AC-1](specs/0009-debts.md) | `DebtEndpointTests.AddListAndBalances_ShowPartiesAndNetAmounts_DEBT01`, `DebtUnitTests.StatusOf_DerivesFromTimestamps_DEBT01`, mobil `özet JSON u üyeler, bakiyeler ve borçlarla okunur DEBT-01` |
+| DEBT-02 | Borç açma: `createdBy` istek sahibi, taraf olmayan 403 `DEBT_FORBIDDEN`, üye olmayan taraf 400 `DEBT_PARTY_NOT_MEMBER`; veritabanı aynı kişiyi iki tarafta kabul etmez | 0009 AC-2 | `DebtEndpointTests.Add_Returns201WithLocation_DEBT02`, `Add_WhenRequesterIsNotPartyOrPartyIsNotMember_IsRejected_DEBT02`, `Database_RejectsNonPositiveAmountAndSamePartyOnBothSides_DEBT03_DEBT02`, `DebtUnitTests.Add_TrimsDescriptionAndUsesClock_DEBT02`, `Add_WhenRequesterIsNotPartyOrPartyIsNotMember_IsRejected_DEBT02`, mobil `sözleşme yolları DEBT-02 ...` |
+| DEBT-03 | Tutar 0,01–999999,99 ve en fazla iki ondalık, açıklama 1–100 karakter, taraflar zorunlu ve farklı; istemcide Türkçe tutar okuma belirsiz girdiyi reddeder | 0009 AC-3 | `DebtEndpointTests.Add_WithInvalidInput_ReturnsValidationFailed_DEBT03` (6 durum), `DebtUnitTests.AddValidator_ChecksAmountAndDescription_DEBT03` (9 durum), `AddValidator_ChecksParties_DEBT03`, mobil `tutar hem virgülle hem noktayla doğru okunur DEBT-03`, `belirsiz ya da geçersiz tutar yanlış değere dönüşmez DEBT-03`, `istemci doğrulaması sunucuyla aynı sınırları uygular DEBT-03` |
+| DEBT-04 | Hesaplaşma bildirimini yalnızca borçlu yapar, ilk bildirim korunur, kapanmış borçta 409 | 0009 AC-4 | `DebtEndpointTests.SettleRequestAndConfirm_CloseTheDebt_AndAreIdempotent_DEBT04_DEBT05`, `DebtUnitTests.Decorate_GivesDebtorAndCreditorOnlyTheirOwnActions_DEBT04_DEBT05_DEBT06`, `Transitions_CheckPartyAndStatusBeforeWriting_DEBT04_DEBT06_DEBT07`, mobil `ödedim bildirimi ve yetkili eylemler DEBT-04 DEBT-06` |
+| DEBT-05 | Onayı yalnızca alacaklı verir, açık borçtan da kapatılabilir, yarışan iki istekte tek kapanış zamanı | 0009 AC-5 | `DebtEndpointTests.SettleRequestAndConfirm_CloseTheDebt_AndAreIdempotent_DEBT04_DEBT05`, `DebtUnitTests.Decorate_GivesDebtorAndCreditorOnlyTheirOwnActions_DEBT04_DEBT05_DEBT06`, mobil `durum ve kapanmış borç JSON dan okunur DEBT-04 DEBT-05`, `borç eklenir, silinir ve onaylanır DEBT-02 DEBT-05 DEBT-07` |
+| DEBT-06 | Reddetme borcu `Open` yapar; yalnızca alacaklı, yalnızca beklemedeyken (`DEBT_NOT_PENDING`) | 0009 AC-6 | `DebtEndpointTests.Reject_ReopensTheDebt_AndNeedsAPendingRequest_DEBT06`, `DebtUnitTests.Transitions_CheckPartyAndStatusBeforeWriting_DEBT04_DEBT06_DEBT07`, mobil `ödedim bildirimi ve yetkili eylemler DEBT-04 DEBT-06` |
+| DEBT-07 | Silme yalnızca kaydı açan ya da yönetici için; kapanmış borç silinemez (409) | 0009 AC-7 | `DebtEndpointTests.Delete_AllowedForCreatorAndAdmin_ForbiddenForOthers_AndNotWhenSettled_DEBT07`, `DebtUnitTests.CanDelete_OnlyCreatorOrAdmin_DEBT07` (3 durum), `Decorate_SettledDebtHasNoActions_DEBT07`, mobil `sunucu hatası kodla ApiException olur DEBT-07 DEBT-09` |
+| DEBT-08 | Net bakiye yalnızca kapanmamış borçlardan, aynı kişiyle netleşir, sıfır net gösterilmez; farklı kişilerin borçları birbirini mahsup etmez | 0009 AC-8 | `DebtUnitTests.Balances_NetsOpenDebtsPerPersonAndIgnoresSettled_DEBT08`, `Balances_HidesPeopleWhoseDebtsCancelOut_DEBT08`, mobil `farklı kişilere olan borçlar birbirini mahsup etmez DEBT-08`, `özet kartı alacak ve borcu ayrı satırda gösterir DEBT-08`, `net durum, bakiye ve bölümler gösterilir DEBT-08 DEBT-10` |
+| DEBT-09 | Üye olmayana 404 `SPACE_NOT_FOUND`, başka alanın borcuna 404 `DEBT_NOT_FOUND`, oturumsuza 401 | 0009 AC-9 | `DebtEndpointTests.OutsidersAndOtherGroupsDebts_AreHidden_AndAnonymousIsUnauthorized_DEBT09`, `DebtUnitTests.EveryOperation_WhenNotMember_ReturnsSpaceNotFoundWithoutTouchingDebts_DEBT09`, mobil `sunucu hatası kodla ApiException olur DEBT-07 DEBT-09` |
+| DEBT-10 | Borçlar ekranı: özet kartı (borç yokken de), kişi bazlı bakiyeler, açık / kapanmış bölümleri, yetkiye göre eylemler, boş ve hata durumları, mock mod | 0009 AC-10 | mobil `net durum, bakiye ve bölümler gösterilir DEBT-08 DEBT-10`, `boş listede özet ve ekleme korunur, hata gösterilir DEBT-10`, `tutar Türkçe biçimde gösterilir DEBT-10`, `borç eklenir, silinir ve onaylanır DEBT-02 DEBT-05 DEBT-07` |
 
 ## Scope #5 · Yerel ortam ve demo veri
 

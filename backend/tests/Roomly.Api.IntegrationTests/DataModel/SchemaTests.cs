@@ -3,6 +3,7 @@ using System.Text.RegularExpressions;
 using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
 using Roomly.Api.Features.Auth;
+using Roomly.Api.Features.Debts;
 using Roomly.Api.Features.Groups;
 using Roomly.Api.IntegrationTests.Infrastructure;
 
@@ -20,6 +21,7 @@ public sealed partial class SchemaTests(PostgresFixture fixture)
         tables.Should().BeEquivalentTo(
                 "asp_net_users", "asp_net_user_claims", "asp_net_user_logins", "asp_net_user_tokens",
                 "refresh_tokens", "groups", "group_memberships", "invite_codes", "rule_proposals", "rule_votes", "shopping_items",
+                "bills", "bill_periods", "bill_payments", "debts",
                 "__ef_migrations_history");
     }
 
@@ -58,6 +60,7 @@ public sealed partial class SchemaTests(PostgresFixture fixture)
     {
         var constraintNames = typeof(AuthDbNames).GetFields()
             .Concat(typeof(GroupsDbNames).GetFields())
+            .Concat(typeof(DebtsDbNames).GetFields())
             .Where(f => f.IsLiteral && !f.Name.EndsWith("Table", StringComparison.Ordinal))
             .Select(f => (string)f.GetRawConstantValue()!)
             .ToList();
@@ -65,7 +68,8 @@ public sealed partial class SchemaTests(PostgresFixture fixture)
             "SELECT indexname AS \"Value\" FROM pg_indexes WHERE schemaname = 'public' " +
             "UNION SELECT c.conname FROM pg_constraint c JOIN pg_namespace n ON n.oid = c.connamespace WHERE n.nspname = 'public'");
 
-        constraintNames.Should().HaveCount(16, "spec 0002'deki Kısıt adları tablosunda 16 ad var");
+        constraintNames.Should().HaveCount(
+            19, "spec 0002'deki 16 ad ile spec 0009'daki 3 borç adı (DEBT-01, DEBT-02, DEBT-03)");
         databaseNames.Should().Contain(constraintNames);
     }
 
