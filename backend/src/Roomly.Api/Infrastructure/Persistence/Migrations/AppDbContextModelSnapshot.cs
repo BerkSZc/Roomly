@@ -393,7 +393,6 @@ namespace Roomly.Api.Infrastructure.Persistence.Migrations
                 });
 
             modelBuilder.Entity("Roomly.Api.Features.Rules.RuleProposal", b =>
-            modelBuilder.Entity("Roomly.Api.Features.Shopping.ShoppingItem", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -471,6 +470,13 @@ namespace Roomly.Api.Infrastructure.Persistence.Migrations
 
                     b.ToTable("rule_votes", (string)null);
                 });
+
+            modelBuilder.Entity("Roomly.Api.Features.Shopping.ShoppingItem", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
 
                     b.Property<DateTimeOffset>("AddedAt")
                         .HasColumnType("timestamp with time zone")
@@ -633,6 +639,8 @@ namespace Roomly.Api.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_rule_votes_asp_net_users_user_id");
+                });
+
             modelBuilder.Entity("Roomly.Api.Features.Shopping.ShoppingItem", b =>
                 {
                     b.HasOne("Roomly.Api.Features.Auth.AppUser", null)
