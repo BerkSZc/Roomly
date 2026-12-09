@@ -18,9 +18,9 @@ public sealed partial class SchemaTests(PostgresFixture fixture)
             "SELECT table_name AS \"Value\" FROM information_schema.tables WHERE table_schema = 'public'");
 
         tables.Should().BeEquivalentTo(
-            "asp_net_users", "asp_net_user_claims", "asp_net_user_logins", "asp_net_user_tokens",
-            "refresh_tokens", "groups", "group_memberships", "invite_codes", "rule_proposals", "rule_votes",
-            "__ef_migrations_history");
+                "asp_net_users", "asp_net_user_claims", "asp_net_user_logins", "asp_net_user_tokens",
+                "refresh_tokens", "groups", "group_memberships", "invite_codes", "rule_proposals", "rule_votes", "shopping_items",
+                "__ef_migrations_history");
     }
 
     [Fact]
