@@ -77,10 +77,7 @@ class _AddItemSheetState extends State<AddItemSheet> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(
-                'Ürün ekle',
-                style: Theme.of(context).textTheme.titleMedium,
-              ),
+              Text('Ürün ekle', style: Theme.of(context).textTheme.titleMedium),
               const SizedBox(height: AppSpacing.lg),
               AppTextField(
                 label: 'Ürün adı',

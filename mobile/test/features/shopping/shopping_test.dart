@@ -243,9 +243,7 @@ void main() {
     expect(find.byTooltip('Ekmek sil'), findsNothing);
   });
 
-  testWidgets('boş liste ve hata durumları gösterilir SHOP-08', (
-    tester,
-  ) async {
+  testWidgets('boş liste ve hata durumları gösterilir SHOP-08', (tester) async {
     final failing = _FixedRepository(
       [],
       listError: const ApiException(
