@@ -472,6 +472,102 @@ namespace Roomly.Api.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Roomly.Api.Features.Expenses.Expense", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<long>("AmountKurus")
+                        .HasColumnType("bigint")
+                        .HasColumnName("amount_kurus");
+
+                    b.Property<string>("Category")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("category");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("character varying(120)")
+                        .HasColumnName("description");
+
+                    b.Property<Guid>("GroupId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("group_id");
+
+                    b.Property<Guid>("PaidByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("paid_by_user_id");
+
+                    b.Property<string>("SplitType")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("split_type");
+
+                    b.Property<DateTimeOffset?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_expenses");
+
+                    b.HasIndex("PaidByUserId")
+                        .HasDatabaseName("ix_expenses_paid_by_user_id");
+
+                    b.HasIndex(new[] { "GroupId", "CreatedAt" }, "ix_expenses_group_id_created_at")
+                        .HasDatabaseName("ix_expenses_group_id_created_at");
+
+                    b.ToTable("expenses", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_expenses_amount_positive", "amount_kurus > 0");
+                        });
+                });
+
+            modelBuilder.Entity("Roomly.Api.Features.Expenses.ExpenseShare", b =>
+                {
+                    b.Property<Guid>("ExpenseId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("expense_id");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<long>("AmountKurus")
+                        .HasColumnType("bigint")
+                        .HasColumnName("amount_kurus");
+
+                    b.Property<int?>("PercentBp")
+                        .HasColumnType("integer")
+                        .HasColumnName("percent_bp");
+
+                    b.Property<int>("Position")
+                        .HasColumnType("integer")
+                        .HasColumnName("position");
+
+                    b.HasKey("ExpenseId", "UserId")
+                        .HasName("pk_expense_shares");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_expense_shares_user_id");
+
+                    b.ToTable("expense_shares", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_expense_shares_amount_non_negative", "amount_kurus >= 0");
+
+                            t.HasCheckConstraint("ck_expense_shares_percent_range", "percent_bp IS NULL OR percent_bp BETWEEN 0 AND 10000");
+                        });
+                });
+
             modelBuilder.Entity("Roomly.Api.Features.Groups.Group", b =>
                 {
                     b.Property<Guid>("Id")
@@ -870,6 +966,40 @@ namespace Roomly.Api.Infrastructure.Persistence.Migrations
                         .HasConstraintName("fk_debts_groups_group_id");
                 });
 
+            modelBuilder.Entity("Roomly.Api.Features.Expenses.Expense", b =>
+                {
+                    b.HasOne("Roomly.Api.Features.Groups.Group", null)
+                        .WithMany()
+                        .HasForeignKey("GroupId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_expenses_groups_group_id");
+
+                    b.HasOne("Roomly.Api.Features.Auth.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("PaidByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_expenses_asp_net_users_paid_by_user_id");
+                });
+
+            modelBuilder.Entity("Roomly.Api.Features.Expenses.ExpenseShare", b =>
+                {
+                    b.HasOne("Roomly.Api.Features.Expenses.Expense", null)
+                        .WithMany("Shares")
+                        .HasForeignKey("ExpenseId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_expense_shares_expenses_expense_id");
+
+                    b.HasOne("Roomly.Api.Features.Auth.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_expense_shares_asp_net_users_user_id");
+                });
+
             modelBuilder.Entity("Roomly.Api.Features.Groups.GroupMembership", b =>
                 {
                     b.HasOne("Roomly.Api.Features.Groups.Group", null)
@@ -964,6 +1094,11 @@ namespace Roomly.Api.Infrastructure.Persistence.Migrations
             modelBuilder.Entity("Roomly.Api.Features.Bills.BillPeriod", b =>
                 {
                     b.Navigation("Payments");
+                });
+
+            modelBuilder.Entity("Roomly.Api.Features.Expenses.Expense", b =>
+                {
+                    b.Navigation("Shares");
                 });
 #pragma warning restore 612, 618
         }

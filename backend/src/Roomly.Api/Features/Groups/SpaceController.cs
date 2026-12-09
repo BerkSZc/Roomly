@@ -30,6 +30,10 @@ public sealed class SpaceController(SpaceService service, IValidator<CreateSpace
     public async Task<IActionResult> Get(Guid groupId, CancellationToken ct) =>
         (await service.GetAsync(groupId, User.GetUserId(), ct)).ToActionResult(Ok);
 
+    [HttpGet("{groupId:guid}/members")]
+    public async Task<IActionResult> Members(Guid groupId, CancellationToken ct) =>
+        (await service.MembersAsync(groupId, User.GetUserId(), ct)).ToActionResult(Ok);
+
     [HttpPost("{groupId:guid}/leave")]
     public async Task<IActionResult> Leave(Guid groupId, CancellationToken ct) =>
         (await service.LeaveAsync(groupId, User.GetUserId(), ct)).ToActionResult(Ok);

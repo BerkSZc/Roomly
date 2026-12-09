@@ -12,6 +12,18 @@ Her gereksinim kimliğini, onu tanımlayan spec'e ve onu doğrulayan testlere ba
 | TRG-02 | Yöneticilik en eski üyeye geçer; eşit zamanda kullanıcı kimliği sıralamayı belirler | `SpaceEndpointTests.Leave_TransfersByJoinTimeThenUserId_AndArchivesLast_TRG02` |
 | SEC-03 | Alan bilgisi ve ayrılma uç noktaları üye olmayana ve ayrılan üyeye 404 döner | `SpaceEndpointTests.Leave_TransfersByJoinTimeThenUserId_AndArchivesLast_TRG02` |
 
+## UC4 · Gider ekleme ve bölüşme
+
+Kurallar ve varsayımlar: `backend/src/Roomly.Api/Features/Expenses/README.md`.
+
+| ID | Gereksinim | Testler |
+|---|---|---|
+| EXP-01 | Tutar 0'dan büyük (en fazla 1.000.000 TL); açıklama 1–120 karakter, kategori ve bölüşüm tipi zorunlu | `ExpenseSplitRulesTests.Validator_RejectsNonPositiveOrTooLargeAmount_EXP01`, `Validator_ChecksDescriptionCategoryAndShares_EXP01`, `ExpensesEndpointTests.Create_InvalidAmountOrDescription_ReturnsValidationFailed_EXP01`, mobil `expenses` testleri |
+| EXP-02 | Yüzdelerin toplamı 100, tutarların toplamı gider tutarı; en az bir kişi, herkes alanın üyesi; aksi halde `INVALID_SPLIT` | `ExpenseSplitRulesTests.Validate_AcceptsSplitsMatchingTheRules_EXP02_EXP03`, `Validate_RejectsSplitsBreakingTheRules_EXP01_EXP02_EXP03`, `ExpensesEndpointTests.Create_SharesBreakingTheRules_ReturnInvalidSplit_EXP02`, `Members_ListsSpaceMembers_ForSplitSelection_EXP02`, mobil `expenses` testleri |
+| EXP-03 | Kuruş artığı ödeyene yazılır; ödeyen bölüşümde yoksa payı yalnızca artıktır | `ExpenseSplitRulesTests.Equal_GivesRemainderToPayer_EXP03`, `Equal_PayerNotParticipant_ShareIsOnlyRemainder_EXP03`, `Percent_RoundsDownAndGivesRemainderToPayer_EXP03`, `ExpensesEndpointTests.Create_EqualSplit_GivesRemainderToPayer_AndListsNewestFirst_EXP03`, `Create_PercentSplit_PayerOutsideSplitGetsOnlyRemainder_EXP02_EXP03`, mobil `expenses` testleri |
+| EXP-04 | Gideri yalnızca ekleyen kişi ya da yönetici düzenler veya siler (`EXPENSE_FORBIDDEN`) | `ExpensesEndpointTests.UpdateAndDelete_OnlyCreatorOrAdmin_EXP04`, mobil `expenses` testleri |
+| SEC-03 | Gider ve üye listesi uçları üye olmayana 404 döner | `ExpensesEndpointTests.NonMember_GetsSpaceNotFound_SEC03` |
+
 ## UC6 · Kira, aidat ve fatura yönetimi (spec 0009)
 
 Testler `backend/tests/Roomly.Api.IntegrationTests/Bills/`, `backend/tests/Roomly.Api.UnitTests/Features/Bills/` ve `mobile/test/features/bills/` altında.

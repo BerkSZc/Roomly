@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
+using Roomly.Api.Features.Auth;
 using Roomly.Api.Features.Groups.Dtos;
 using Roomly.Api.Infrastructure.Persistence;
 
@@ -10,6 +11,9 @@ public interface ISpaceRepository
     Task<bool> CreateAsync(Group group, GroupMembership founder, CancellationToken ct);
     Task<SpaceDetails?> GetAsync(Guid groupId, Guid userId, CancellationToken ct);
     Task<MembershipRole?> GetRoleAsync(Guid groupId, Guid userId, CancellationToken ct);
+
+    /// <summary>Üyeler katılım sırasıyla (<c>joined_at</c>, <c>user_id</c>).</summary>
+    Task<List<SpaceMember>> ListMembersAsync(Guid groupId, CancellationToken ct);
     Task RemoveAsync(Guid groupId, Guid userId, CancellationToken ct);
     Task<GroupMembership?> FindOldestAsync(Guid groupId, CancellationToken ct);
     Task PromoteAsync(GroupMembership member, CancellationToken ct);
@@ -52,6 +56,13 @@ public sealed class SpaceRepository(AppDbContext db) : ISpaceRepository
     public Task<MembershipRole?> GetRoleAsync(Guid groupId, Guid userId, CancellationToken ct) =>
         Members(groupId).Where(m => m.UserId == userId)
             .Select(m => (MembershipRole?)m.Role).SingleOrDefaultAsync(ct);
+
+    public Task<List<SpaceMember>> ListMembersAsync(Guid groupId, CancellationToken ct) =>
+        (from member in Members(groupId)
+         join user in db.Set<AppUser>() on member.UserId equals user.Id
+         orderby member.JoinedAt, member.UserId
+         select new SpaceMember(user.Id, user.DisplayName))
+        .ToListAsync(ct);
 
     public Task RemoveAsync(Guid groupId, Guid userId, CancellationToken ct) =>
         Members(groupId).Where(m => m.UserId == userId).ExecuteDeleteAsync(ct);

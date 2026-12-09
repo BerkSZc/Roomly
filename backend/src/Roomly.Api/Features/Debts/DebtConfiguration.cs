@@ -23,7 +23,8 @@ internal sealed class DebtConfiguration : IEntityTypeConfiguration<Debt>
         builder.HasOne<Group>()
             .WithMany()
             .HasForeignKey(d => d.GroupId)
-            .OnDelete(DeleteBehavior.Restrict);
+            .OnDelete(DeleteBehavior.Restrict)
+            .HasConstraintName("fk_debts_groups_group_id"); // AddDebts migration'ındaki ad
 
         builder.HasOne<AppUser>()
             .WithMany()
