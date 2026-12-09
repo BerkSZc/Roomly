@@ -1,7 +1,9 @@
 import 'dart:math' as math;
 import 'dart:ui';
-import 'package:flutter/material.dart';
+
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../../core/auth/session.dart';
 import '../../core/modules/app_module.dart';
 import '../auth/application/session_controller.dart';
@@ -44,10 +46,13 @@ class ChoreItem {
 
 /// Mock veri ve state katmanı (`--dart-define=USE_MOCK=true` ile veya bağımsız çalışır).
 class ChoresController extends ChangeNotifier {
-  static const bool useMockDefault =
-      bool.fromEnvironment('USE_MOCK', defaultValue: true);
+  static const bool useMockDefault = bool.fromEnvironment(
+    'USE_MOCK',
+    defaultValue: true,
+  );
 
-  int navIndex = 3; // 0: Ana Sayfa, 1: Giderler, 2: Borçlar, 3: Görevler, 4: Diğer
+  int navIndex =
+      3; // 0: Ana Sayfa, 1: Giderler, 2: Borçlar, 3: Görevler, 4: Diğer
 
   final List<RoommateMember> roommates = const [
     RoommateMember(
@@ -168,8 +173,9 @@ class ChoresController extends ChangeNotifier {
         id: DateTime.now().microsecondsSinceEpoch.toString(),
         title: trimmed,
         assignee: assignee,
-        scheduleText:
-            scheduleText.trim().isEmpty ? 'Bugün · 21:00' : scheduleText.trim(),
+        scheduleText: scheduleText.trim().isEmpty
+            ? 'Bugün · 21:00'
+            : scheduleText.trim(),
         iconType: iconType,
         status: ChoreStatus.pending,
       ),
@@ -197,11 +203,7 @@ class ChoresScreen extends ConsumerStatefulWidget {
   final VoidCallback? onNavigateHome;
   final ValueChanged<int>? onTabSelected;
 
-  const ChoresScreen({
-    super.key,
-    this.onNavigateHome,
-    this.onTabSelected,
-  });
+  const ChoresScreen({super.key, this.onNavigateHome, this.onTabSelected});
 
   @override
   ConsumerState<ChoresScreen> createState() => _ChoresScreenState();
@@ -210,8 +212,9 @@ class ChoresScreen extends ConsumerStatefulWidget {
 class _ChoresScreenState extends ConsumerState<ChoresScreen> {
   final ChoresController _controller = ChoresController();
   final TextEditingController _newTitleController = TextEditingController();
-  final TextEditingController _newTimeController =
-      TextEditingController(text: 'Bugün · 21:00');
+  final TextEditingController _newTimeController = TextEditingController(
+    text: 'Bugün · 21:00',
+  );
 
   bool _isShiftPanelOpen = false;
   bool _isAddPanelOpen = false;
@@ -410,7 +413,8 @@ class _ChoresScreenState extends ConsumerState<ChoresScreen> {
                         borderRadius: BorderRadius.circular(20),
                         onTap: () {
                           setState(() {
-                            _statusBannerText = 'Tüm görev bildirimleri güncel.';
+                            _statusBannerText =
+                                'Tüm görev bildirimleri güncel.';
                           });
                         },
                         child: Container(
@@ -456,10 +460,7 @@ class _ChoresScreenState extends ConsumerState<ChoresScreen> {
                         child: Row(
                           children: [
                             const Expanded(
-                              child: Text(
-                                '',
-                                style: TextStyle(fontSize: 0),
-                              ),
+                              child: Text('', style: TextStyle(fontSize: 0)),
                             ),
                             Expanded(
                               flex: 20,
@@ -583,7 +584,8 @@ class _ChoresScreenState extends ConsumerState<ChoresScreen> {
       },
     );
   }
-Widget _buildInlineShiftChanger() {
+
+  Widget _buildInlineShiftChanger() {
     final activeChore = _controller.chores.firstWhere(
       (c) => c.id == _selectedChoreId,
       orElse: () => _controller.chores.first,
@@ -612,7 +614,11 @@ Widget _buildInlineShiftChanger() {
               ),
               InkWell(
                 onTap: () => setState(() => _isShiftPanelOpen = false),
-                child: const Icon(Icons.close_rounded, size: 18, color: _textMuted),
+                child: const Icon(
+                  Icons.close_rounded,
+                  size: 18,
+                  color: _textMuted,
+                ),
               ),
             ],
           ),
@@ -650,8 +656,9 @@ Widget _buildInlineShiftChanger() {
                       chore.title,
                       style: TextStyle(
                         fontSize: 12.5,
-                        fontWeight:
-                            isSelected ? FontWeight.w700 : FontWeight.w500,
+                        fontWeight: isSelected
+                            ? FontWeight.w700
+                            : FontWeight.w500,
                         color: _textDark,
                       ),
                     ),
@@ -678,10 +685,14 @@ Widget _buildInlineShiftChanger() {
                 borderRadius: BorderRadius.circular(14),
                 onTap: () => setState(() => _selectedMemberName = member.name),
                 child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 10,
+                  ),
                   decoration: BoxDecoration(
-                    color: isPicked ? _limeSoft.withValues(alpha: 0.75) : _cardBg,
+                    color: isPicked
+                        ? _limeSoft.withValues(alpha: 0.75)
+                        : _cardBg,
                     borderRadius: BorderRadius.circular(14),
                     border: Border.all(
                       color: isPicked ? _limePrimary : const Color(0xFFE5EAE2),
@@ -788,7 +799,11 @@ Widget _buildInlineShiftChanger() {
               ),
               InkWell(
                 onTap: () => setState(() => _isAddPanelOpen = false),
-                child: const Icon(Icons.close_rounded, size: 18, color: _textMuted),
+                child: const Icon(
+                  Icons.close_rounded,
+                  size: 18,
+                  color: _textMuted,
+                ),
               ),
             ],
           ),
@@ -841,8 +856,9 @@ Widget _buildInlineShiftChanger() {
                       member.name,
                       style: TextStyle(
                         fontSize: 12.5,
-                        fontWeight:
-                            isSelected ? FontWeight.w700 : FontWeight.w500,
+                        fontWeight: isSelected
+                            ? FontWeight.w700
+                            : FontWeight.w500,
                         color: _textDark,
                       ),
                     ),
@@ -1188,8 +1204,9 @@ Widget _buildInlineShiftChanger() {
                 child: Icon(
                   isDone ? Icons.check_rounded : _iconData(chore.iconType),
                   size: 20,
-                  color:
-                      isDone ? const Color(0xFF284718) : const Color(0xFF3E4540),
+                  color: isDone
+                      ? const Color(0xFF284718)
+                      : const Color(0xFF3E4540),
                 ),
               ),
               const SizedBox(width: 12),
@@ -1261,8 +1278,7 @@ class _CompletionRingPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     const double strokeWidth = 10.0;
     final Offset center = Offset(size.width / 2, size.height / 2);
-    final double radius =
-        (math.min(size.width, size.height) - strokeWidth) / 2;
+    final double radius = (math.min(size.width, size.height) - strokeWidth) / 2;
 
     final Paint basePaint = Paint()
       ..color = ringBg

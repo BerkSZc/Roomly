@@ -74,7 +74,7 @@ class _DebtsScreenState extends ConsumerState<DebtsScreen> {
     final debts = ref.read(provider.notifier);
 
     void add() {
-      final overview = ref.read(provider).valueOrNull;
+      final overview = ref.read(provider).value;
       if (overview == null) return;
       if (overview.members.isEmpty) {
         showAppSnackBar(context, 'Alanda başka üye yok.', isError: true);

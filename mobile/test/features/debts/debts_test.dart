@@ -26,6 +26,9 @@ Future<void> _openDebts(
   WidgetTester tester, {
   List overrides = const [],
 }) async {
+  // Aynı testte uygulama ikinci kez kurulduğunda eski ağaç önce sökülür;
+  // yoksa yeni router'ın navigation shell GlobalKey'i eskisiyle çakışır.
+  await tester.pumpWidget(const SizedBox.shrink());
   await tester.pumpWidget(
     mockApp(storage: _demoSession(), overrides: overrides),
   );

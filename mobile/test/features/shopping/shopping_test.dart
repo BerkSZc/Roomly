@@ -8,8 +8,6 @@ import 'package:roomly/features/shopping/data/shopping_repository.dart';
 
 import '../../support/fakes.dart';
 
-const _groupId = 'mock-group-1';
-
 InMemoryTokenStorage _demoSession() => InMemoryTokenStorage(
   const StoredTokens(
     accessToken: 'mock-access:demo@roomly.app',
@@ -28,6 +26,9 @@ Future<void> _openShopping(
   WidgetTester tester, {
   List overrides = const [],
 }) async {
+  // Aynı testte uygulama ikinci kez kurulduğunda eski ağaç önce sökülür;
+  // yoksa yeni router'ın navigation shell GlobalKey'i eskisiyle çakışır.
+  await tester.pumpWidget(const SizedBox.shrink());
   await tester.pumpWidget(
     mockApp(storage: _demoSession(), overrides: overrides),
   );

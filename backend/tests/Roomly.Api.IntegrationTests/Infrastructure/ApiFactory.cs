@@ -70,8 +70,10 @@ internal static class AuthApi
 
     public static async Task<string?> ErrorCodeAsync(this HttpResponseMessage response)
     {
-        var body = await response.Content.ReadFromJsonAsync<System.Text.Json.JsonElement>();
-        return body.TryGetProperty("code", out var code) ? code.GetString() : null;
+        // Gövde string olarak okunur: ReadFromJsonAsync içerik stream'ini kapatır ve
+        // HttpContent aynı stream'i önbellekte tuttuğu için testteki ikinci okuma patlar.
+        using var body = System.Text.Json.JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        return body.RootElement.TryGetProperty("code", out var code) ? code.GetString() : null;
     }
 }
 

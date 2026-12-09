@@ -1,7 +1,6 @@
 import '../../../core/auth/session.dart';
 import '../../../core/errors/api_exception.dart';
 import '../../auth/data/auth_repository.dart';
-import 'debt_models.dart';
 import 'debts_repository.dart';
 
 /// `USE_MOCK=true` iken bellekte çalışan borç listesi. Demo alanında örnek
@@ -205,7 +204,6 @@ class _Row {
     required this.createdBy,
     required this.createdAt,
     this.settlementRequestedAt,
-    this.settledAt,
   });
 
   final String id;

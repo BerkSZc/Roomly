@@ -1,7 +1,6 @@
 import '../../../core/auth/session.dart';
 import '../../../core/errors/api_exception.dart';
 import '../../auth/data/auth_repository.dart';
-import 'rules_models.dart';
 import 'rules_repository.dart';
 
 /// `USE_MOCK=true` iken bellekte çalışan oylama. Demo alanı 4 üyeli sayılır ve
