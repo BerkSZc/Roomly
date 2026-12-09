@@ -7,6 +7,8 @@ using Roomly.Api.Common.Errors;
 using Roomly.Api.Common.Time;
 using Roomly.Api.Features.Auth;
 using Roomly.Api.Features.Groups;
+using Roomly.Api.Features.Rules;
+using Roomly.Api.Features.Shopping;
 using Roomly.Api.Infrastructure.Health;
 using Roomly.Api.Infrastructure.Persistence;
 
@@ -28,6 +30,11 @@ builder.Services.AddRoomlyAuth(builder.Configuration, builder.Environment);
 
 // Gruplar: davet koduyla katılım (spec 0006).
 builder.Services.AddRoomlyGroups(builder.Configuration);
+
+// Kural önerme ve oylama (spec 0008, UC9).
+builder.Services.AddRoomlyRules();
+// Ortak alışveriş listesi (spec 0007, UC8).
+builder.Services.AddRoomlyShopping();
 
 // Development seed: demo kullanıcı, demo grup, DEMO-ROOM-2026 (yalnızca Development'ta çalışır).
 builder.Services.AddDevDataSeeding(builder.Configuration);
