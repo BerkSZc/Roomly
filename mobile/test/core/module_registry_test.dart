@@ -34,6 +34,7 @@ void main() {
     });
     expect(appModules.where((m) => !m.isPlaceholder).map((m) => m.ucCode), [
       'UC4',
+      'UC5',
       'UC8',
       'UC9',
       'UC2',

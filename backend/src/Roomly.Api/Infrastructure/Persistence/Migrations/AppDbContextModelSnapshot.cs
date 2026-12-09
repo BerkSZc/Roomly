@@ -258,6 +258,75 @@ namespace Roomly.Api.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Roomly.Api.Features.Debts.Debt", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("numeric(10,2)")
+                        .HasColumnName("amount");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("CreatedByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by_user_id");
+
+                    b.Property<Guid>("CreditorUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("creditor_user_id");
+
+                    b.Property<Guid>("DebtorUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("debtor_user_id");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("description");
+
+                    b.Property<Guid>("GroupId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("group_id");
+
+                    b.Property<DateTimeOffset?>("SettledAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("settled_at");
+
+                    b.Property<DateTimeOffset?>("SettlementRequestedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("settlement_requested_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_debts");
+
+                    b.HasIndex("CreatedByUserId")
+                        .HasDatabaseName("ix_debts_created_by_user_id");
+
+                    b.HasIndex("CreditorUserId")
+                        .HasDatabaseName("ix_debts_creditor_user_id");
+
+                    b.HasIndex("DebtorUserId")
+                        .HasDatabaseName("ix_debts_debtor_user_id");
+
+                    b.HasIndex(new[] { "GroupId", "CreatedAt" }, "ix_debts_group_id_created_at")
+                        .HasDatabaseName("ix_debts_group_id_created_at");
+
+                    b.ToTable("debts", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_debts_amount_positive", "amount > 0");
+
+                            t.HasCheckConstraint("ck_debts_parties_differ", "debtor_user_id <> creditor_user_id");
+                        });
+                });
+
             modelBuilder.Entity("Roomly.Api.Features.Groups.Group", b =>
                 {
                     b.Property<Guid>("Id")
@@ -571,6 +640,37 @@ namespace Roomly.Api.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_refresh_tokens_asp_net_users_user_id");
+                });
+
+            modelBuilder.Entity("Roomly.Api.Features.Debts.Debt", b =>
+                {
+                    b.HasOne("Roomly.Api.Features.Auth.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_debts_asp_net_users_created_by_user_id");
+
+                    b.HasOne("Roomly.Api.Features.Auth.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("CreditorUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_debts_asp_net_users_creditor_user_id");
+
+                    b.HasOne("Roomly.Api.Features.Auth.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("DebtorUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_debts_asp_net_users_debtor_user_id");
+
+                    b.HasOne("Roomly.Api.Features.Groups.Group", null)
+                        .WithMany()
+                        .HasForeignKey("GroupId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_debts_groups_group_id");
                 });
 
             modelBuilder.Entity("Roomly.Api.Features.Groups.GroupMembership", b =>
