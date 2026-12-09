@@ -392,6 +392,85 @@ namespace Roomly.Api.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Roomly.Api.Features.Rules.RuleProposal", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateTimeOffset?>("DecidedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("decided_at");
+
+                    b.Property<Guid>("GroupId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("group_id");
+
+                    b.Property<Guid>("ProposedByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("proposed_by_user_id");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("status");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("text");
+
+                    b.HasKey("Id")
+                        .HasName("pk_rule_proposals");
+
+                    b.HasIndex("ProposedByUserId")
+                        .HasDatabaseName("ix_rule_proposals_proposed_by_user_id");
+
+                    b.HasIndex(new[] { "GroupId", "CreatedAt" }, "ix_rule_proposals_group_id_created_at")
+                        .HasDatabaseName("ix_rule_proposals_group_id_created_at");
+
+                    b.ToTable("rule_proposals", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_rule_proposals_decided_at", "(status = 'Pending') = (decided_at IS NULL)");
+
+                            t.HasCheckConstraint("ck_rule_proposals_status", "status IN ('Pending', 'Accepted', 'Rejected')");
+                        });
+                });
+
+            modelBuilder.Entity("Roomly.Api.Features.Rules.RuleVote", b =>
+                {
+                    b.Property<Guid>("RuleId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("rule_id");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<bool>("Approve")
+                        .HasColumnType("boolean")
+                        .HasColumnName("approve");
+
+                    b.Property<DateTimeOffset>("VotedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("voted_at");
+
+                    b.HasKey("RuleId", "UserId")
+                        .HasName("pk_rule_votes");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_rule_votes_user_id");
+
+                    b.ToTable("rule_votes", (string)null);
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<System.Guid>", b =>
                 {
                     b.HasOne("Roomly.Api.Features.Auth.AppUser", null)
@@ -470,6 +549,40 @@ namespace Roomly.Api.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_invite_codes_groups_group_id");
+                });
+
+            modelBuilder.Entity("Roomly.Api.Features.Rules.RuleProposal", b =>
+                {
+                    b.HasOne("Roomly.Api.Features.Groups.Group", null)
+                        .WithMany()
+                        .HasForeignKey("GroupId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_rule_proposals_groups_group_id");
+
+                    b.HasOne("Roomly.Api.Features.Auth.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("ProposedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_rule_proposals_asp_net_users_proposed_by_user_id");
+                });
+
+            modelBuilder.Entity("Roomly.Api.Features.Rules.RuleVote", b =>
+                {
+                    b.HasOne("Roomly.Api.Features.Rules.RuleProposal", null)
+                        .WithMany()
+                        .HasForeignKey("RuleId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_rule_votes_rule_proposals_rule_id");
+
+                    b.HasOne("Roomly.Api.Features.Auth.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_rule_votes_asp_net_users_user_id");
                 });
 #pragma warning restore 612, 618
         }
