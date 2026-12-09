@@ -33,6 +33,17 @@ public sealed class SpaceService(ISpaceRepository spaces, IJoinGroupRepository g
         return space is null ? GroupErrors.SpaceNotFound : space;
     }
 
+    /// <summary>Alanın üyeleri katılım sırasıyla; üye olmayana <c>SPACE_NOT_FOUND</c> (SEC-03).</summary>
+    public async Task<Result<IReadOnlyList<SpaceMember>>> MembersAsync(Guid groupId, Guid userId, CancellationToken ct)
+    {
+        if (await spaces.GetRoleAsync(groupId, userId, ct) is null)
+        {
+            return GroupErrors.SpaceNotFound;
+        }
+
+        return Result<IReadOnlyList<SpaceMember>>.Success(await spaces.ListMembersAsync(groupId, ct));
+    }
+
     public async Task<Result<LeaveSpaceResponse>> LeaveAsync(Guid groupId, Guid userId, CancellationToken ct)
     {
         // Grup dışından gelen istekler grup satırını kilitlemez.
