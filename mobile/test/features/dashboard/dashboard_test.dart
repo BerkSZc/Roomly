@@ -61,7 +61,7 @@ void main() {
 
     await tester.tap(_navBar('Giderler'));
     await _settle(tester);
-    expect(find.text('UC4 · Sorumlu: Eda'), findsOneWidget);
+    expect(find.text('Henüz gider yok'), findsOneWidget);
 
     await tester.tap(_navBar('Görevler'));
     await _settle(tester);
