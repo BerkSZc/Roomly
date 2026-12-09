@@ -12,6 +12,24 @@ Her gereksinim kimliğini, onu tanımlayan spec'e ve onu doğrulayan testlere ba
 | TRG-02 | Yöneticilik en eski üyeye geçer; eşit zamanda kullanıcı kimliği sıralamayı belirler | `SpaceEndpointTests.Leave_TransfersByJoinTimeThenUserId_AndArchivesLast_TRG02` |
 | SEC-03 | Alan bilgisi ve ayrılma uç noktaları üye olmayana ve ayrılan üyeye 404 döner | `SpaceEndpointTests.Leave_TransfersByJoinTimeThenUserId_AndArchivesLast_TRG02` |
 
+## UC6 · Kira, aidat ve fatura yönetimi (spec 0009)
+
+Testler `backend/tests/Roomly.Api.IntegrationTests/Bills/`, `backend/tests/Roomly.Api.UnitTests/Features/Bills/` ve `mobile/test/features/bills/` altında.
+
+| ID | Gereksinim | Testler |
+|---|---|---|
+| BILL-01 | Yönetici tanım ekler; ad, tür, tutar ve gün doğrulanır | `BillsEndpointTests.AdminManagesBills_MembersOnlyRead_BILL01_BILL03`, `Create_WithInvalidInput_ReturnsValidationFailed_BILL01`, `BillRulesTests.SaveValidator_*_BILL01` |
+| BILL-02 | Ev kira ve faturalar, Yurt yalnızca aidat (FR-06 yapı tipi) | `BillsEndpointTests.TypeMustMatchSpaceType_EvRentAndUtilities_YurtAidat_BILL02`, `BillRulesTests.AllowedTypes_*_BILL02`, mobil `bills_test.dart` |
+| BILL-03 | Tanım yönetimi yalnızca yöneticide, üye okur | `BillsEndpointTests.AdminManagesBills_MembersOnlyRead_BILL01_BILL03`, mobil `bills_test.dart` |
+| BILL-04 | Bulunulan ayın dönemi bir kez ve o anki üyelerle açılır | `BillsEndpointTests.CurrentMonthPeriod_OpensOnce_EvenConcurrently_AndSplitsAmongMembers_BILL04_BILL05`, `BillAddedAfterDueDay_StartsNextMonth_AndPastMonthsAreNotBackfilled_BILL04`, `BillRulesTests.FirstPeriod_*_BILL04` |
+| BILL-05 | Eşit bölüşüm ve kuruş artığı; aidat kişi başı | `BillRulesTests.Shares_*_BILL05`, `BillsEndpointTests.YurtAidat_EveryoneOwesFullAmount_BILL05` |
+| BILL-06 | Değişken tutarı üye girer; ödeme sonrası kilitlenir | `BillsEndpointTests.VariableBill_AmountEnteredByMember_ThenLockedAfterPayment_BILL06` |
+| BILL-07 | Kişi bazlı ödeme: sahibi ya da yönetici işaretler, geri alır | `BillsEndpointTests.Payments_OwnerOrAdminMarks_IdempotentAndUndoable_BILL07`, `PaidAtAndMarkedBy_MustBeSetTogether_BILL07`, mobil `bills_test.dart` |
+| BILL-08 | Durum Türkiye saatiyle `Pending` / `Overdue` / `Paid` | `BillsEndpointTests.Status_BecomesOverdueAfterDueDateInTurkeyTime_BILL08`, `BillRulesTests.Today_*_BILL08`, `Status_*_BILL08` |
+| BILL-09 | Düzenleme ve silme yalnızca ödenmemiş bulunulan ayı etkiler, geçmiş kalır | `BillsEndpointTests.EditAndDelete_TouchOnlyUnpaidCurrentPeriod_AndKeepHistory_BILL09` |
+| BILL-10 | Üye olmayana 404, başka alanın kaydı bulunamaz, oturumsuz 401 (SEC-03) | `BillsEndpointTests.OutsidersAndOtherSpaces_AreHidden_AndAnonymousIsUnauthorized_BILL10` |
+| BILL-11 | Mobil faturalar ekranı, yönetim ekranı ve Ana Sayfa kartı | mobil `bills_test.dart` |
+
 ## Spec 0002 · Veri modeli
 
 Entegrasyon testleri `backend/tests/Roomly.Api.IntegrationTests/DataModel/`, unit testler `backend/tests/Roomly.Api.UnitTests/Features/Groups/` altında.

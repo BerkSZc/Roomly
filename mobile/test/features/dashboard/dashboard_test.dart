@@ -75,14 +75,14 @@ void main() {
     await _settle(tester);
     await scrollAndTap(tester, find.text('Faturalar'));
     await _settle(tester);
-    expect(find.text('UC6 · Sorumlu: Yusuf'), findsOneWidget);
+    expect(find.text('Kira ve Faturalar'), findsOneWidget);
 
     await tester.tap(_navBar('Ana Sayfa'));
     await _settle(tester);
     await tester.tap(_navBar('Diğer'));
     await _settle(tester);
 
-    expect(find.text('UC6 · Sorumlu: Yusuf'), findsOneWidget);
+    expect(find.text('Kira ve Faturalar'), findsOneWidget);
   });
 
   testWidgets('Diğer profil, 5 modül ve çıkış satırlarını gösterir DASH-3', (
@@ -93,16 +93,11 @@ void main() {
     await _settle(tester);
 
     expect(find.text('demo@roomly.app'), findsOneWidget);
-    for (final row in ['UC6 · Yusuf', 'UC8 · Başak', 'UC9 · Başak']) {
-      await tester.scrollUntilVisible(
-        find.text(row),
-        150,
-        scrollable: find.byType(Scrollable).first,
-      );
-      expect(find.text(row), findsOneWidget);
-    }
-
+    // Gerçek ekranı olan modüllerde alt satır (UC · sorumlu) yoktur.
     for (final (title, label) in [
+      ('Faturalar', 'UC6 · Yusuf'),
+      ('Alışveriş', 'UC8 · Başak'),
+      ('Kurallar', 'UC9 · Başak'),
       ('Alan Bilgileri', 'UC2 · Berat'),
       ('Alandan Ayrıl', 'UC10 · Berat'),
     ]) {

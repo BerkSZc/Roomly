@@ -258,6 +258,151 @@ namespace Roomly.Api.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Roomly.Api.Features.Bills.Bill", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<long?>("AmountKurus")
+                        .HasColumnType("bigint")
+                        .HasColumnName("amount_kurus");
+
+                    b.Property<DateTimeOffset?>("ArchivedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("archived_at");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("CreatedByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by_user_id");
+
+                    b.Property<int>("DueDay")
+                        .HasColumnType("integer")
+                        .HasColumnName("due_day");
+
+                    b.Property<DateOnly>("FirstPeriod")
+                        .HasColumnType("date")
+                        .HasColumnName("first_period");
+
+                    b.Property<Guid>("GroupId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("group_id");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("name");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("type");
+
+                    b.HasKey("Id")
+                        .HasName("pk_bills");
+
+                    b.HasIndex("CreatedByUserId")
+                        .HasDatabaseName("ix_bills_created_by_user_id");
+
+                    b.HasIndex(new[] { "GroupId" }, "ix_bills_group_id")
+                        .HasDatabaseName("ix_bills_group_id");
+
+                    b.ToTable("bills", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_bills_amount_positive", "amount_kurus IS NULL OR amount_kurus > 0");
+
+                            t.HasCheckConstraint("ck_bills_due_day", "due_day BETWEEN 1 AND 28");
+                        });
+                });
+
+            modelBuilder.Entity("Roomly.Api.Features.Bills.BillPayment", b =>
+                {
+                    b.Property<Guid>("PeriodId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("period_id");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<Guid?>("MarkedByUserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("marked_by_user_id");
+
+                    b.Property<DateTimeOffset?>("PaidAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("paid_at");
+
+                    b.Property<int>("Position")
+                        .HasColumnType("integer")
+                        .HasColumnName("position");
+
+                    b.Property<long?>("ShareKurus")
+                        .HasColumnType("bigint")
+                        .HasColumnName("share_kurus");
+
+                    b.HasKey("PeriodId", "UserId")
+                        .HasName("pk_bill_payments");
+
+                    b.HasIndex("MarkedByUserId")
+                        .HasDatabaseName("ix_bill_payments_marked_by_user_id");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_bill_payments_user_id");
+
+                    b.ToTable("bill_payments", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_bill_payments_paid_pair", "(paid_at IS NULL) = (marked_by_user_id IS NULL)");
+                        });
+                });
+
+            modelBuilder.Entity("Roomly.Api.Features.Bills.BillPeriod", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<long?>("AmountKurus")
+                        .HasColumnType("bigint")
+                        .HasColumnName("amount_kurus");
+
+                    b.Property<Guid>("BillId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("bill_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateOnly>("DueDate")
+                        .HasColumnType("date")
+                        .HasColumnName("due_date");
+
+                    b.Property<DateOnly>("Period")
+                        .HasColumnType("date")
+                        .HasColumnName("period");
+
+                    b.HasKey("Id")
+                        .HasName("pk_bill_periods");
+
+                    b.HasIndex(new[] { "BillId", "Period" }, "ux_bill_periods_bill_id_period")
+                        .IsUnique()
+                        .HasDatabaseName("ux_bill_periods_bill_id_period");
+
+                    b.ToTable("bill_periods", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_bill_periods_amount_positive", "amount_kurus IS NULL OR amount_kurus > 0");
+                        });
+                });
+
             modelBuilder.Entity("Roomly.Api.Features.Groups.Group", b =>
                 {
                     b.Property<Guid>("Id")
@@ -573,6 +718,58 @@ namespace Roomly.Api.Infrastructure.Persistence.Migrations
                         .HasConstraintName("fk_refresh_tokens_asp_net_users_user_id");
                 });
 
+            modelBuilder.Entity("Roomly.Api.Features.Bills.Bill", b =>
+                {
+                    b.HasOne("Roomly.Api.Features.Auth.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("CreatedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_bills_asp_net_users_created_by_user_id");
+
+                    b.HasOne("Roomly.Api.Features.Groups.Group", null)
+                        .WithMany()
+                        .HasForeignKey("GroupId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_bills_groups_group_id");
+                });
+
+            modelBuilder.Entity("Roomly.Api.Features.Bills.BillPayment", b =>
+                {
+                    b.HasOne("Roomly.Api.Features.Auth.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("MarkedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_bill_payments_asp_net_users_marked_by_user_id");
+
+                    b.HasOne("Roomly.Api.Features.Bills.BillPeriod", null)
+                        .WithMany("Payments")
+                        .HasForeignKey("PeriodId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_bill_payments_bill_periods_period_id");
+
+                    b.HasOne("Roomly.Api.Features.Auth.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_bill_payments_asp_net_users_user_id");
+                });
+
+            modelBuilder.Entity("Roomly.Api.Features.Bills.BillPeriod", b =>
+                {
+                    b.HasOne("Roomly.Api.Features.Bills.Bill", "Bill")
+                        .WithMany()
+                        .HasForeignKey("BillId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_bill_periods_bills_bill_id");
+
+                    b.Navigation("Bill");
+                });
+
             modelBuilder.Entity("Roomly.Api.Features.Groups.GroupMembership", b =>
                 {
                     b.HasOne("Roomly.Api.Features.Groups.Group", null)
@@ -662,6 +859,11 @@ namespace Roomly.Api.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_shopping_items_groups_group_id");
+                });
+
+            modelBuilder.Entity("Roomly.Api.Features.Bills.BillPeriod", b =>
+                {
+                    b.Navigation("Payments");
                 });
 #pragma warning restore 612, 618
         }

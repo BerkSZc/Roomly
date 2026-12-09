@@ -66,5 +66,8 @@ Future<void> scrollAndTap(WidgetTester tester, Finder finder) async {
     150,
     scrollable: find.byType(Scrollable).first,
   );
+  // Yarısı görünen satır alt bara denk gelmesin: tamamen görünür yap.
+  await tester.ensureVisible(finder);
+  await tester.pumpAndSettle();
   await tester.tap(finder);
 }
