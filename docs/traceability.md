@@ -126,6 +126,36 @@ Servis düzeyi entegrasyon testleri (gerçek Postgres + sahte saat) `backend/tes
 | JOIN-12 | Başarıda Ana Sayfa ve snackbar | 0006 AC-12 | `join_test.dart` (`JOIN-12`) |
 | JOIN-13 | Mock katılım kodları | 0006 AC-13 | `join_test.dart` (`mock katılım`, `JOIN-13`) |
 
+## Spec 0007 · Ortak alışveriş listesi (UC8)
+
+HTTP entegrasyon testleri (gerçek Postgres) `backend/tests/Roomly.Api.IntegrationTests/Shopping/ShoppingEndpointTests.cs`, unit testler `backend/tests/Roomly.Api.UnitTests/Features/Shopping/ShoppingUnitTests.cs`, mobil testler `mobile/test/features/shopping/shopping_test.dart`.
+
+| ID | Gereksinim | Spec | Testler |
+|---|---|---|---|
+| SHOP-01 | Liste sırası; ekleyen ve alan kişi görünür | [0007 AC-1](specs/0007-shopping-list.md) | `ShoppingEndpointTests.AddMarkAndList_ShowsWhoAddedAndWhoBought_InListOrder_SHOP01`, `shopping_test.dart` (`SHOP-01`) |
+| SHOP-02 | Ürün ekleme 201 + `Location`; metin kırpılır, zaman `IClock`'tan | 0007 AC-2 | `ShoppingEndpointTests.Add_Returns201WithLocation_SHOP02`, `ShoppingUnitTests.Add_TrimsInputAndUsesClock_SHOP02`, `shopping_test.dart` (`SHOP-02`) |
+| SHOP-03 | Ad 1–100, miktar en fazla 50 karakter; aksi `VALIDATION_FAILED` | 0007 AC-3 | `ShoppingUnitTests.AddValidator_*_SHOP03` (2 test), `ShoppingEndpointTests.Add_WithInvalidInput_ReturnsValidationFailed_SHOP03`, `shopping_test.dart` (`SHOP-03`) |
+| SHOP-04 | Alındı işareti idempotent; yarışan isteklerde ilk alan korunur | 0007 AC-4 | `ShoppingEndpointTests.MarkBought_IsIdempotentAndKeepsFirstBuyer_EvenWhenConcurrent_SHOP04`, `BoughtByAndBoughtAt_MustBeSetTogether_SHOP04`, `shopping_test.dart` (`SHOP-04`) |
+| SHOP-05 | İşareti her üye geri alabilir | 0007 AC-5 | `ShoppingEndpointTests.UnmarkBought_ClearsBuyer_AndAnyMemberCanUndo_SHOP05`, `shopping_test.dart` (`SHOP-05`) |
+| SHOP-06 | Silme yalnızca ekleyen ya da yönetici; diğerlerine 403 `SHOPPING_FORBIDDEN` | 0007 AC-6 | `ShoppingUnitTests.CanDelete_OnlyAdderOrAdmin_SHOP06`, `Delete_ByOtherMember_ReturnsForbiddenAndKeepsItem_SHOP06`, `ShoppingEndpointTests.Delete_AllowedForAdderAndAdmin_ForbiddenForOtherMembers_SHOP06`, `shopping_test.dart` (`SHOP-06`, 3 test) |
+| SHOP-07 | Üye olmayana 404 `SPACE_NOT_FOUND`, başka alanın ürünü 404, oturumsuz 401 | 0007 AC-7 | `ShoppingUnitTests.EveryOperation_WhenNotMember_ReturnsSpaceNotFoundWithoutTouchingItems_SHOP07`, `ShoppingEndpointTests.OutsidersAndOtherGroupsItems_AreHidden_AndAnonymousIsUnauthorized_SHOP07`, `shopping_test.dart` (`SHOP-07`) |
+| SHOP-08 | Mobil liste ekranı: bölümler, ekleme, işaretleme, silme, boş ve hata durumu | 0007 AC-8 | `shopping_test.dart` (`SHOP-08`, 3 test) |
+
+## Spec 0008 · Kural önerme ve oylama (UC9)
+
+HTTP entegrasyon testleri (gerçek Postgres) `backend/tests/Roomly.Api.IntegrationTests/Rules/RulesEndpointTests.cs`, unit testler `backend/tests/Roomly.Api.UnitTests/Features/Rules/RulesUnitTests.cs`, mobil testler `mobile/test/features/rules/rules_test.dart`.
+
+| ID | Gereksinim | Spec | Testler |
+|---|---|---|---|
+| RULE-01 | Liste sırası; sayılar, `requiredYes` ve kendi oy görünür | [0008 AC-1](specs/0008-rule-voting.md) | `RulesEndpointTests.ProposeAndList_ShowsProposerYesAndPendingFirst_RULE01`, `RulesUnitTests.Mapper_ShowsOwnVoteAndRequiredYesOnlyWhilePending_RULE01`, `rules_test.dart` (`RULE-01`) |
+| RULE-02 | Öneri 201; metin 1–200 karakter; önerenin oyu otomatik evet | 0008 AC-2 | `RulesEndpointTests.Propose_Returns201AndTrimsText_RULE02`, `InvalidBodies_ReturnValidationFailed_RULE02_RULE03`, `RulesUnitTests.ProposeValidator_*_RULE02` (2 test), `rules_test.dart` (`RULE-02`, 3 test) |
+| RULE-03 | Oy verme; `approve` zorunlu | 0008 AC-3 | `RulesUnitTests.VoteValidator_RequiresApprove_RULE03`, `RulesEndpointTests.InvalidBodies_ReturnValidationFailed_RULE02_RULE03`, `rules_test.dart` (`RULE-03`) |
+| RULE-04 | Salt çoğunluk: `floor(üye/2)+1` evet kabul, çoğunluk imkânsızsa ret; tek üyede anında kabul | 0008 AC-4 | `RulesUnitTests.RequiredYes_*_RULE04`, `Evaluate_*_RULE04`, `Vote_ReachingMajority_*_RULE04`, `Propose_InSingleMemberSpace_*_RULE04`, `RulesEndpointTests.*_RULE04` (3 test), `rules_test.dart` (`RULE-04`, 2 test) |
+| RULE-05 | Sonuçlanmış öneriye oy 409 `RULE_NOT_PENDING`, durum değişmez | 0008 AC-5 | `RulesUnitTests.Vote_OnDecidedRule_ReturnsNotPendingAndWritesNothing_RULE05`, `RulesEndpointTests.Vote_OnDecidedRule_ReturnsRuleNotPendingAndKeepsStatus_RULE05`, `rules_test.dart` (`RULE-05`) |
+| RULE-06 | Üye başına tek oy (öneren dahil) 409 `ALREADY_VOTED`; birincil anahtar korur | 0008 AC-6 | `RulesUnitTests.Vote_WhenAlreadyVoted_ReturnsAlreadyVotedAndWritesNothing_RULE06`, `RulesEndpointTests.Vote_Twice_IncludingProposer_ReturnsAlreadyVoted_RULE06`, `DuplicateVoteRow_IsRejectedByPrimaryKey_RULE06`, `rules_test.dart` (`RULE-06`, 2 test) |
+| RULE-07 | `FOR UPDATE` kilidiyle tek transaction; yarışan oylar tek sayılır, öneri bir kez sonuçlanır | 0008 AC-7 | `RulesEndpointTests.ConcurrentVotes_FromSameUser_CountOnce_RULE07`, `ConcurrentDecidingVotes_DecideOnce_AndLaterVoterGetsNotPending_RULE07` |
+| RULE-08 | Üye olmayana 404 `SPACE_NOT_FOUND`, başka alanın önerisi 404 `RULE_NOT_FOUND`, oturumsuz 401 | 0008 AC-8 | `RulesUnitTests.EveryOperation_WhenNotMember_ReturnsSpaceNotFoundWithoutTouchingRules_RULE08`, `RulesEndpointTests.OutsidersOtherGroupsRulesAndAnonymous_AreRefused_RULE08` |
+| RULE-09 | Mobil kurallar ekranı: bölümler, durum etiketleri, oy düğmeleri, öneri sayfası, boş ve hata durumu | 0008 AC-9 | `rules_test.dart` (`RULE-09`, 4 test) |
 ## Spec 0009 · Borç görüntüleme ve hesaplaşma (UC5)
 
 Entegrasyon testleri `backend/tests/Roomly.Api.IntegrationTests/Debts/DebtEndpointTests.cs`, unit testler `backend/tests/Roomly.Api.UnitTests/Features/Debts/DebtUnitTests.cs`, mobil testler `mobile/test/features/debts/debts_test.dart`.
