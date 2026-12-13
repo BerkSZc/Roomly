@@ -7,6 +7,7 @@ import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/app_buttons.dart';
 import '../../../core/widgets/app_snack_bar.dart';
 import '../../../core/widgets/app_text_field.dart';
+import '../../../core/widgets/roomly_surfaces.dart';
 import '../../auth/application/session_controller.dart';
 import '../data/invite_repository.dart';
 import 'invite_code_format.dart';
@@ -60,7 +61,6 @@ class _JoinScreenState extends ConsumerState<JoinScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(
         title: const Text('Koda Katıl'),
@@ -74,41 +74,36 @@ class _JoinScreenState extends ConsumerState<JoinScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Icon(
-                  Icons.vpn_key_outlined,
-                  size: 56,
-                  color: theme.colorScheme.primary,
-                ),
-                const SizedBox(height: AppSpacing.lg),
-                Text(
-                  'Ev arkadaşının paylaştığı davet kodunu gir.',
-                  style: theme.textTheme.titleMedium,
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: AppSpacing.sm),
-                Text(
-                  'Kod 48 saat geçerlidir. Büyük küçük harf ve tire fark etmez.',
-                  style: theme.textTheme.bodyMedium,
-                  textAlign: TextAlign.center,
+                const ScreenIntro(
+                  icon: Icons.vpn_key_outlined,
+                  title: 'Ev arkadaşının paylaştığı davet kodunu gir.',
+                  message: 'Kod 48 saat geçerlidir. Büyük küçük harf ve tire fark etmez.',
                 ),
                 const SizedBox(height: AppSpacing.xl),
-                AppTextField(
-                  label: 'Davet kodu',
-                  hint: 'ABCD-EFGH-JKLM',
-                  controller: _code,
-                  textCapitalization: TextCapitalization.characters,
-                  textInputAction: TextInputAction.done,
-                  validator: InviteCodeFormat.validate,
-                  onFieldSubmitted: (_) => _submit(),
-                  enabled: !_loading,
-                  errorText: _serverError,
-                  maxLength: 40,
-                ),
-                const SizedBox(height: AppSpacing.xl),
-                PrimaryButton(
-                  label: 'Katıl',
-                  isLoading: _loading,
-                  onPressed: _submit,
+                SurfaceCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      AppTextField(
+                        label: 'Davet kodu',
+                        hint: 'ABCD-EFGH-JKLM',
+                        controller: _code,
+                        textCapitalization: TextCapitalization.characters,
+                        textInputAction: TextInputAction.done,
+                        validator: InviteCodeFormat.validate,
+                        onFieldSubmitted: (_) => _submit(),
+                        enabled: !_loading,
+                        errorText: _serverError,
+                        maxLength: 40,
+                      ),
+                      const SizedBox(height: AppSpacing.xl),
+                      PrimaryButton(
+                        label: 'Katıl',
+                        isLoading: _loading,
+                        onPressed: _submit,
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),

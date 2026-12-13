@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/theme/app_tokens.dart';
+import '../../../core/widgets/roomly_surfaces.dart';
 import '../data/expense_models.dart';
 import '../data/money.dart';
 import 'expense_ui.dart';
@@ -28,12 +29,15 @@ class ExpenseTile extends StatelessWidget {
       child: ExpansionTile(
         shape: const Border(),
         collapsedShape: const Border(),
-        leading: CircleAvatar(
-          backgroundColor: theme.colorScheme.primaryContainer,
-          foregroundColor: theme.colorScheme.onPrimaryContainer,
-          child: Icon(categoryIcon(expense.category)),
+        tilePadding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.lg,
+          vertical: AppSpacing.xs,
         ),
-        title: Text(expense.description),
+        leading: IconBadge(icon: categoryIcon(expense.category), size: 42),
+        title: Text(
+          expense.description,
+          style: const TextStyle(fontWeight: FontWeight.w700),
+        ),
         subtitle: Text(
           '${expense.category.label} · ${expense.paidByName} ödedi · '
           '${formatDate(expense.createdAt)}',
@@ -41,7 +45,10 @@ class ExpenseTile extends StatelessWidget {
         ),
         trailing: Text(
           formatKurus(expense.amountKurus),
-          style: theme.textTheme.titleMedium,
+          style: theme.textTheme.titleMedium?.copyWith(
+            fontWeight: FontWeight.w800,
+            fontFeatures: const [FontFeature.tabularFigures()],
+          ),
         ),
         childrenPadding: const EdgeInsets.fromLTRB(
           AppSpacing.lg,

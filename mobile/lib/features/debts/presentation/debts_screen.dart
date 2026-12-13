@@ -5,6 +5,9 @@ import '../../../core/auth/session.dart';
 import '../../../core/errors/api_exception.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/app_snack_bar.dart';
+import '../../../core/widgets/motion.dart';
+import '../../../core/widgets/roomly_pressable.dart';
+import '../../../core/widgets/roomly_surfaces.dart';
 import '../../../core/widgets/state_views.dart';
 import '../../auth/application/session_controller.dart';
 import '../application/debts_controller.dart';
@@ -102,6 +105,8 @@ class _DebtsScreenState extends ConsumerState<DebtsScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text('Borçlar')),
       floatingActionButton: FloatingActionButton.extended(
+        // Sekmeler aynı ağaçta durur; varsayılan hero etiketi çakışır.
+        heroTag: null,
         onPressed: add,
         icon: const Icon(Icons.add),
         label: const Text('Borç ekle'),
@@ -179,12 +184,13 @@ class _DebtList extends StatelessWidget {
       // FAB son satırı örtmesin.
       padding: const EdgeInsets.only(bottom: 96),
       children: [
-        DebtSummaryCard(overview: overview),
+        FadeSlideIn(child: DebtSummaryCard(overview: overview)),
         if (overview.debts.isEmpty)
           _EmptyDebts(onAdd: onAdd)
         else ...[
           _SectionHeader('Açık borçlar (${open.length})'),
-          ...open.map(tile),
+          for (final (i, debt) in open.indexed)
+            FadeSlideIn(index: i + 1, child: tile(debt)),
           if (settled.isNotEmpty) ...[
             _SectionHeader('Kapanmış (${settled.length})'),
             ...settled.map(tile),
@@ -196,8 +202,8 @@ class _DebtList extends StatelessWidget {
 }
 
 /// Borç yokken özet kartının altında duran boş liste bloğu (DEBT-10).
-/// Ortak [EmptyView] kaydırılabilir liste içine konmadığı için aynı metinler
-/// burada sabit yükseklikli bir sütunla gösterilir.
+/// Ortak [EmptyView] kaydırılabilir liste içine konmadığı için aynı görsel dil
+/// (illüstrasyon rozeti, başlık, açıklama) burada sabit bir sütunla kurulur.
 class _EmptyDebts extends StatelessWidget {
   const _EmptyDebts({required this.onAdd});
 
@@ -207,28 +213,34 @@ class _EmptyDebts extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     return Padding(
-      padding: const EdgeInsets.all(AppSpacing.xl),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.xl,
+        AppSpacing.xl,
+        AppSpacing.xl,
+        0,
+      ),
       child: Column(
         children: [
-          Icon(
-            Icons.account_balance_wallet_outlined,
-            size: 56,
-            color: Theme.of(context).colorScheme.primary,
-          ),
+          const EmptyIllustration(icon: Icons.account_balance_wallet_outlined),
           const SizedBox(height: AppSpacing.lg),
           Text(
             'Borç yok',
-            style: textTheme.titleMedium,
+            style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: AppSpacing.sm),
           Text(
             'Aranızda açık hesap yok. Yeni borcu buradan ekle.',
-            style: textTheme.bodyMedium,
+            style: textTheme.bodyMedium?.copyWith(color: AppColors.muted),
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: AppSpacing.xl),
-          FilledButton(onPressed: onAdd, child: const Text('Borç ekle')),
+          RoomlyPressable(
+            child: FilledButton(
+              onPressed: onAdd,
+              child: const Text('Borç ekle'),
+            ),
+          ),
         ],
       ),
     );
@@ -242,14 +254,14 @@ class _SectionHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
+    return SectionLabel(
+      title,
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.screen,
-        AppSpacing.lg,
+        AppSpacing.md,
         AppSpacing.screen,
-        AppSpacing.sm,
+        AppSpacing.xs,
       ),
-      child: Text(title, style: Theme.of(context).textTheme.titleMedium),
     );
   }
 }

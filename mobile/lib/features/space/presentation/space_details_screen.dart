@@ -5,9 +5,13 @@ import '../../../core/auth/session.dart';
 import '../../../core/errors/api_exception.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/widgets/app_buttons.dart';
+import '../../../core/widgets/motion.dart';
+import '../../../core/widgets/roomly_surfaces.dart';
 import '../../auth/application/session_controller.dart';
 import '../application/space_details_provider.dart';
+import '../data/space_repository.dart';
 
+/// UC2 · Alan bilgileri: koyu özet kartı, doluluk halkası ve rol açıklaması.
 class SpaceDetailsScreen extends ConsumerWidget {
   const SpaceDetailsScreen({super.key});
 
@@ -44,33 +48,134 @@ class SpaceDetailsScreen extends ConsumerWidget {
                 ],
               ),
               data: (space) => ListView(
-                padding: const EdgeInsets.all(AppSpacing.xl),
+                padding: const EdgeInsets.all(AppSpacing.screen),
                 children: [
-                  Text(
-                    space.group.name,
-                    style: Theme.of(context).textTheme.headlineSmall,
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  ListTile(
-                    leading: const Icon(Icons.home_outlined),
-                    title: const Text('Alan türü'),
-                    subtitle: Text(space.group.type),
-                  ),
-                  ListTile(
-                    leading: const Icon(Icons.people_outline),
-                    title: const Text('Doluluk'),
-                    subtitle: Text(
-                      '${space.memberCount} / ${space.capacity} kişi',
+                  FadeSlideIn(child: _SpaceHero(space: space)),
+                  const SectionLabel('Rolün'),
+                  FadeSlideIn(
+                    index: 1,
+                    child: SurfaceCard(
+                      child: Row(
+                        children: [
+                          IconBadge(
+                            icon: space.group.isAdmin
+                                ? Icons.verified_outlined
+                                : Icons.person_outline,
+                          ),
+                          const SizedBox(width: AppSpacing.md),
+                          Expanded(
+                            child: Text(
+                              space.group.isAdmin
+                                  ? 'Alanı sen kurdun; üyeleri ve alanın '
+                                        'kapanışını sen yönetirsin.'
+                                  : 'Alanın üyesisin; giderleri, borçları ve '
+                                        'görevleri birlikte takip edersiniz.',
+                              style: const TextStyle(color: AppColors.muted),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                  ListTile(
-                    leading: const Icon(Icons.person_outline),
-                    title: const Text('Rolün'),
-                    subtitle: Text(space.group.isAdmin ? 'Yönetici' : 'Üye'),
                   ),
                 ],
               ),
             ),
+      ),
+    );
+  }
+}
+
+/// Koyu alan kartı: ad, tür ve rol etiketleri, dolulukla dolan halka.
+class _SpaceHero extends StatelessWidget {
+  const _SpaceHero({required this.space});
+
+  final SpaceDetails space;
+
+  @override
+  Widget build(BuildContext context) {
+    final ratio = space.capacity == 0
+        ? 0.0
+        : space.memberCount / space.capacity;
+    return HeroCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            space.group.name,
+            style: const TextStyle(
+              fontSize: 24,
+              fontWeight: FontWeight.w800,
+              letterSpacing: -0.5,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.md),
+          Wrap(
+            spacing: AppSpacing.sm,
+            runSpacing: AppSpacing.sm,
+            children: [
+              Pill(
+                label: space.group.type,
+                icon: Icons.home_rounded,
+                onDark: true,
+              ),
+              Pill(
+                label: space.group.isAdmin ? 'Yönetici' : 'Üye',
+                icon: space.group.isAdmin
+                    ? Icons.verified_rounded
+                    : Icons.person_rounded,
+                accent: space.group.isAdmin,
+                onDark: true,
+              ),
+            ],
+          ),
+          const SizedBox(height: AppSpacing.xl),
+          Row(
+            children: [
+              ProgressRing(
+                value: ratio,
+                size: 76,
+                center: const Icon(
+                  Icons.people_alt_rounded,
+                  color: AppColors.lime,
+                ),
+              ),
+              const SizedBox(width: AppSpacing.lg),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Doluluk',
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.onInkMuted,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      '${space.memberCount} / ${space.capacity} kişi',
+                      style: const TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      space.memberCount >= space.capacity
+                          ? 'Alan dolu'
+                          : '${space.capacity - space.memberCount} kişilik yer var',
+                      style: const TextStyle(
+                        fontSize: 12.5,
+                        color: AppColors.onInkMuted,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }

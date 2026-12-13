@@ -23,6 +23,38 @@ abstract final class AppColors {
 
   /// Material 3 paleti bu renkten türetilir, marka rolleri üstüne yazılır.
   static const Color seed = ink;
+
+  /// En koyu orman tonu: hero kartlar, aktif rozetler, avatar daireleri.
+  static const Color inkDeep = Color(0xFF141C16);
+
+  /// Koyu kart üstündeki ikincil yazı (açık adaçayı, %70).
+  static const Color onInkMuted = Color(0xB3E4EBDF);
+
+  /// Koyu kart içindeki ayrık yüzey (rozet, mini metrik zemini).
+  static const Color inkRaised = Color(0xFF243328);
+
+  /// Yüzey kartı: saf beyaz.
+  static const Color card = Color(0xFFFFFFFF);
+
+  /// Yüzey kartı kenarlığı.
+  static const Color cardBorder = Color(0xFFE2E8DF);
+
+  /// Açık zeminde ikincil metin (AA kontrastlı gri-yeşil).
+  static const Color muted = Color(0xFF5B665E);
+
+  /// Lime rozet zemini (açık zeminde ikon rozeti).
+  static const Color limeSoft = Color(0xFFEAFBD0);
+}
+
+/// Mikro etkileşim süreleri ve eğrisi: hızlı, abartısız.
+abstract final class AppMotion {
+  static const Duration press = Duration(milliseconds: 180);
+  static const Duration enter = Duration(milliseconds: 280);
+  static const Duration count = Duration(milliseconds: 650);
+  static const Curve curve = Curves.easeOutCubic;
+
+  /// Basılı kart / düğme ölçeği.
+  static const double pressedScale = 0.97;
 }
 
 abstract final class AppSpacing {
@@ -41,6 +73,9 @@ abstract final class AppRadius {
   static const double sm = 8;
   static const double md = 12;
   static const double lg = 16;
+
+  /// Hero ve yüzey kartları.
+  static const double xl = 22;
 
   /// Hap (stadyum) biçimli form alanı; yüksekliğin yarısı.
   static const double pill = 28;

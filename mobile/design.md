@@ -16,6 +16,12 @@ Material 3, ek paket yok. Marka dili: açık yeşil zemin, koyu yeşil mürekkep
 | `limeAccent` | `#93E81E` | yok | yalnızca marka alt başlığı; zeminde kontrastı düşük, gövde metni için kullanma |
 | `fieldFill` | `#F8FAF6` | açıkta alan dolgusu | form alanı |
 | `fieldBorder` | `#9E9E9E` | açıkta `outline` | alan ve düğme kenarlığı |
+| `inkDeep` | `#141C16` | yok | koyu özet kartı (`HeroCard`) zemini, koyu rozet |
+| `inkRaised` | `#243328` | yok | koyu kart üstündeki mini metrik ve etiket zemini |
+| `onInkMuted` | `#E4EBDF` %70 | yok | koyu kart üstünde soluk yazı |
+| `card` / `cardBorder` | `#FFFFFF` / `#E2E8DF` | `cardTheme` | beyaz kart ve ince kenarlığı |
+| `muted` | `#5B665E` | yok | açık zeminde ikincil yazı ve ok ikonları |
+| `limeSoft` | `#EAFBD0` | yok | yumuşak ikon rozeti, boş durum halkası |
 
 - Palet `ColorScheme.fromSeed(seedColor: AppColors.seed)` ile türetilir, yukarıdaki roller üstüne yazılır. Koyu tema aynı seed'den türer, yalnızca `primaryContainer` lime kalır; uygulama sistem temasını izler.
 - Renkleri her zaman `Theme.of(context).colorScheme` üzerinden oku: `primary`, `onPrimary`, `primaryContainer`, `surface`, `onSurface`, `outline`, `error` vb.
@@ -58,6 +64,27 @@ Material 3, ek paket yok. Marka dili: açık yeşil zemin, koyu yeşil mürekkep
 | `EmptyView` | Liste boşken ikon, başlık, açıklama, isteğe bağlı eylem. |
 | `showAppSnackBar` | Kısa geri bildirim; hata için `isError: true`. |
 | `UnderDevelopmentScreen` | Henüz yapılmamış modül: başlık, UC kodu, sorumlu. |
+| `RoomlyPressable` | Basınca 0.97'ye esneyen dokunma yüzeyi; `onTap` verilirse dalga efekti ve `HapticFeedback.lightImpact()`. Düğmeleri sarmak için `onTap`'sız kullanılır. |
+| `HeroCard` | Koyu (`inkDeep`) özet kartı, hafif lime ışıma; içindeki yazı varsayılan beyaz. Ekranın üstündeki tek özet için. |
+| `SurfaceCard` | Beyaz, ince kenarlıklı, çok hafif gölgeli kart; `onTap` ile basılabilir. |
+| `IconBadge` | Yuvarlatılmış kare ikon rozeti: `soft`, `dark`, `lime` tonları. |
+| `Pill` | Küçük etiket (rol, tür); `onDark` koyu kart üstü, `accent` lime vurgu. |
+| `AvatarStack` | Üst üste baş harf avatarları (koyu / lime sırayla). |
+| `HeroMetric` | Koyu kart üstünde mini metrik (soluk etiket + değer). |
+| `SectionLabel` | Kalın bölüm başlığı, isteğe bağlı sağ eylem. |
+| `MoneyText` | Kuruş tutarını büyük lira + küçük kuruş olarak yazar. |
+| `ScreenIntro` | Form ekranı üstü: koyu rozet, başlık, açıklama. |
+| `FadeSlideIn` | Açılışta süzülerek belirme; `index` ile sıralı gecikme. Kaydırılarak sonradan kurulan öğeler animasyonsuz gelir. |
+| `AnimatedCount` / `ProgressRing` | Sayıların ve halkanın 0'dan değerine dolması. |
+| `EmptyIllustration` | Boş durum rozeti; `EmptyView` bunu ve isteğe bağlı `tip` kartını çizer. |
+
+### Hareket (`AppMotion`)
+
+180–280 ms, `Curves.easeOutCubic`: basma `press` 180 ms, giriş `enter` 280 ms, sayaç `count` 650 ms, basılı ölçek `pressedScale` 0.97. Sistem "animasyonları kapat" ayarı açıksa giriş ve basma animasyonları atlanır. Sekme değişiminde kısa fade/slide (`DashboardShell`).
+
+### Koyu kart istisnası
+
+`HeroCard` içinde tema rolleri koyu zemine uymadığı için yazı rengi `Colors.white` / `AppColors.onInkMuted` / `AppColors.lime` ile, özet rakamları özel boyutla yazılır. Bu istisna yalnızca koyu kartlar ve `MoneyText` içindir.
 
 ## Kurallar
 

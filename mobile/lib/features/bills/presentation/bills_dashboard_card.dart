@@ -5,7 +5,7 @@ import '../application/bill_providers.dart';
 import '../data/bill_calendar.dart';
 import '../data/bill_models.dart';
 
-/// Ana Sayfa kartı: bu ayın ödenmemiş payları ve en yakın son ödeme (BILL-11).
+/// Ana Sayfa kartının alt satırı: bu ayın ödenmemiş payları ve en yakın son ödeme (BILL-11).
 class BillsDashboardCard extends ConsumerWidget {
   const BillsDashboardCard({super.key});
 
@@ -21,13 +21,8 @@ class BillsDashboardCard extends ConsumerWidget {
       AsyncError() => 'Faturalar alınamadı',
       _ => 'Yükleniyor…',
     };
-    return ListTile(
-      contentPadding: EdgeInsets.zero,
-      leading: const Icon(Icons.request_quote_outlined),
-      title: const Text('Faturalar'),
-      subtitle: Text(subtitle),
-      trailing: const Icon(Icons.chevron_right),
-    );
+    // Rozet, başlık ve ok ModuleCard'dan gelir; burası yalnızca alt satırdır.
+    return Text(subtitle);
   }
 
   static String summarize(List<BillPeriod> periods, String userId) {

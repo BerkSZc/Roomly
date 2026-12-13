@@ -77,6 +77,8 @@ class _ShoppingListScreenState extends ConsumerState<ShoppingListScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text('Alışveriş Listesi')),
       floatingActionButton: FloatingActionButton.extended(
+        // Sekmeler aynı ağaçta durur; varsayılan hero etiketi çakışır.
+        heroTag: null,
         onPressed: add,
         icon: const Icon(Icons.add),
         label: const Text('Ürün ekle'),

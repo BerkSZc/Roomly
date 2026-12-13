@@ -31,7 +31,8 @@ class AppModule {
   /// Modülün ana ekranı. `null` ise "Geliştirme Aşamasında" ekranı gösterilir.
   final WidgetBuilder? screenBuilder;
 
-  /// Ana Sayfa kartı. `null` ise varsayılan kart gösterilir.
+  /// Ana Sayfa kartının alt satırı (ör. `Text('Bu ay 1.250 TL')`). Rozet, başlık ve ok
+  /// kartın kendisinden gelir. `null` ise varsayılan açıklama gösterilir.
   final WidgetBuilder? dashboardCardBuilder;
 
   /// Modülün kendi alt rotaları; [path] altına eklenir (ör. `'new'` → `/expenses/new`).

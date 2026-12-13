@@ -26,6 +26,8 @@ class BillsManageScreen extends ConsumerWidget {
       ),
       floatingActionButton: bills.isAdmin
           ? FloatingActionButton.extended(
+              // Sekmeler aynı ağaçta durur; varsayılan hero etiketi çakışır.
+              heroTag: null,
               onPressed: () => context.go('/more/bills/new'),
               icon: const Icon(Icons.add),
               label: const Text('Fatura ekle'),
