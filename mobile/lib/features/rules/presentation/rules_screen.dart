@@ -63,6 +63,8 @@ class _RulesScreenState extends ConsumerState<RulesScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text('Kurallar')),
       floatingActionButton: FloatingActionButton.extended(
+        // Sekmeler aynı ağaçta durur; varsayılan hero etiketi çakışır.
+        heroTag: null,
         onPressed: propose,
         icon: const Icon(Icons.add),
         label: const Text('Kural öner'),

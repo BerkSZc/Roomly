@@ -16,13 +16,8 @@ final expensesModule = AppModule(
   icon: Icons.receipt_long_outlined,
   placement: ModulePlacement.tab,
   screenBuilder: (context) => const ExpensesScreen(),
-  dashboardCardBuilder: (context) => const ListTile(
-    contentPadding: EdgeInsets.zero,
-    leading: Icon(Icons.receipt_long_outlined),
-    title: Text('Giderler'),
-    subtitle: Text('Ortak harcamaları ekle ve böl'),
-    trailing: Icon(Icons.chevron_right),
-  ),
+  dashboardCardBuilder: (context) =>
+      const Text('Ortak harcamaları ekle ve böl'),
   routes: [
     GoRoute(
       path: 'new',

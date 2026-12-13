@@ -1,6 +1,8 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_tokens.dart';
+import 'roomly_pressable.dart';
 
 /// Tam genişlik dolgulu düğme. Yükleniyorken gösterge çıkar, dokunuş yok sayılır.
 class PrimaryButton extends StatelessWidget {
@@ -19,15 +21,24 @@ class PrimaryButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: double.infinity,
-      child: FilledButton(
-        onPressed: isLoading ? null : onPressed,
-        child: _ButtonContent(label: label, isLoading: isLoading, icon: icon),
+    return RoomlyPressable(
+      child: SizedBox(
+        width: double.infinity,
+        child: FilledButton(
+          onPressed: _withHaptic(isLoading ? null : onPressed),
+          child: _ButtonContent(label: label, isLoading: isLoading, icon: icon),
+        ),
       ),
     );
   }
 }
+
+VoidCallback? _withHaptic(VoidCallback? action) => action == null
+    ? null
+    : () {
+        HapticFeedback.lightImpact();
+        action();
+      };
 
 /// Tam genişlik kenarlıklı düğme (ikincil eylem).
 class SecondaryButton extends StatelessWidget {
@@ -46,11 +57,13 @@ class SecondaryButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: double.infinity,
-      child: OutlinedButton(
-        onPressed: isLoading ? null : onPressed,
-        child: _ButtonContent(label: label, isLoading: isLoading, icon: icon),
+    return RoomlyPressable(
+      child: SizedBox(
+        width: double.infinity,
+        child: OutlinedButton(
+          onPressed: _withHaptic(isLoading ? null : onPressed),
+          child: _ButtonContent(label: label, isLoading: isLoading, icon: icon),
+        ),
       ),
     );
   }

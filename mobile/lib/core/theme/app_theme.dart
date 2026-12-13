@@ -59,6 +59,67 @@ abstract final class AppTheme {
       appBarTheme: AppBarTheme(
         centerTitle: false,
         backgroundColor: scheme.surface,
+        surfaceTintColor: Colors.transparent,
+        scrolledUnderElevation: 0,
+        titleTextStyle: TextStyle(
+          fontSize: 24,
+          fontWeight: FontWeight.w800,
+          letterSpacing: -0.3,
+          color: scheme.onSurface,
+        ),
+      ),
+      navigationBarTheme: NavigationBarThemeData(
+        height: 68,
+        elevation: 0,
+        backgroundColor: isLight ? AppColors.card : scheme.surfaceContainer,
+        surfaceTintColor: Colors.transparent,
+        indicatorColor: AppColors.lime,
+        indicatorShape: const StadiumBorder(),
+        labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+        iconTheme: WidgetStateProperty.resolveWith(
+          (states) => IconThemeData(
+            size: 24,
+            color: states.contains(WidgetState.selected)
+                ? AppColors.ink
+                : (isLight ? AppColors.muted : scheme.onSurfaceVariant),
+          ),
+        ),
+        labelTextStyle: WidgetStateProperty.resolveWith(
+          (states) => TextStyle(
+            fontSize: 12,
+            fontWeight: states.contains(WidgetState.selected)
+                ? FontWeight.w800
+                : FontWeight.w600,
+            color: states.contains(WidgetState.selected)
+                ? scheme.onSurface
+                : (isLight ? AppColors.muted : scheme.onSurfaceVariant),
+          ),
+        ),
+      ),
+      floatingActionButtonTheme: const FloatingActionButtonThemeData(
+        backgroundColor: AppColors.lime,
+        foregroundColor: AppColors.ink,
+        elevation: 2,
+        highlightElevation: 4,
+        shape: StadiumBorder(),
+        extendedTextStyle: TextStyle(
+          fontSize: 15,
+          fontWeight: FontWeight.w800,
+          letterSpacing: 0.2,
+        ),
+      ),
+      listTileTheme: ListTileThemeData(
+        iconColor: scheme.onSurface,
+        titleTextStyle: TextStyle(
+          fontSize: 16,
+          fontWeight: FontWeight.w700,
+          color: scheme.onSurface,
+        ),
+      ),
+      dividerTheme: DividerThemeData(
+        color: isLight ? AppColors.cardBorder : scheme.outlineVariant,
+        thickness: 1,
+        space: 1,
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
@@ -107,11 +168,16 @@ abstract final class AppTheme {
         focusedErrorBorder: pill(scheme.error, 1.6),
         disabledBorder: pill(scheme.outline.withValues(alpha: 0.5), 1.2),
       ),
+      // Beyaz yüzey kartı, ince kenarlık. Gölge `SurfaceCard` ile; Card düz kalır.
       cardTheme: CardThemeData(
         elevation: 0,
-        color: scheme.surfaceContainerLow,
+        color: isLight ? AppColors.card : scheme.surfaceContainerLow,
+        surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(AppRadius.lg),
+          borderRadius: BorderRadius.circular(AppRadius.xl),
+          side: BorderSide(
+            color: isLight ? AppColors.cardBorder : scheme.outlineVariant,
+          ),
         ),
       ),
       snackBarTheme: const SnackBarThemeData(

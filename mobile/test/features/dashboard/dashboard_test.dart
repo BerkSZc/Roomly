@@ -128,6 +128,8 @@ void main() {
           scrollable: find.byType(Scrollable).first,
         );
       }
+      // scrollUntilVisible son adımda ensureVisible çağırır ama kare çizmez.
+      await tester.pumpAndSettle();
 
       await tester.tap(find.widgetWithText(ModuleCard, 'Alandan Ayrıl'));
       await _settle(tester);

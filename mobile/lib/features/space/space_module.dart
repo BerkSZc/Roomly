@@ -6,15 +6,10 @@ import 'presentation/space_details_screen.dart';
 
 Widget _spaceScreen(BuildContext context) => const SpaceDetailsScreen();
 Widget _leaveScreen(BuildContext context) => const LeaveSpaceScreen();
-Widget _spaceCard(BuildContext context) => _moduleCard(spaceModule);
-Widget _leaveCard(BuildContext context) => _moduleCard(leaveModule);
-
-Widget _moduleCard(AppModule module) => ListTile(
-  contentPadding: EdgeInsets.zero,
-  leading: Icon(module.icon),
-  title: Text(module.title),
-  trailing: const Icon(Icons.chevron_right),
-);
+Widget _spaceCard(BuildContext context) =>
+    const Text('Alan adı, üyeler ve davet kodu');
+Widget _leaveCard(BuildContext context) =>
+    const Text('Ayrılma ya da alanı kapatma');
 
 /// UC2 · Yaşam alanı bilgileri · Sorumlu: Berat.
 const spaceModule = AppModule(
